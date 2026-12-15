@@ -691,21 +691,3 @@ header p{color:#e3eeff}
 .rdb{border-color:#ffc61a;background:#ffd23f;color:#10213a}
 .pill.on,.modes button[aria-pressed="true"]{background:#174a9c;border-color:#174a9c;color:#fff}
 .player{background:#12366f}
-
-/* Roots colours (option G): navy, yellow, white page */
-/* Option G: channel navy and yellow with Roots touches (mint, green sprout, coral), white page with a soft cream top */
-:root{--h1:#1e365f;--h2:#264a80;--h3:#33629f;--hi:#ffd23f;--logo:#ffffff;--gold:#ffc61a;--b1:#ff7a5c;--b2:#ffc61a;--b3:#3fbf8f;--b4:#2f9e6b;
---blue:#1e365f;--blue2:#2b5c9c;--sky:#e8f6ef;--page:#ffffff;--bg1:#fff6dc;--card:#ffffff;--ink:#14223a;--muted:#4f5d70;--line:#dfe8dc;
---epb:#c6dccf;--nb:#eef1ea;--nink:#8d9a8f;--warm:#e8634a;--mc1:#1e365f;--mc2:#3fbf8f;--mcink:#1e365f;--gink:#a87300;--epbg:rgba(255,198,26,.28);--shd:rgba(30,54,95,.16)}
-html{background:var(--h1)}
-header{color:#ffffff}
-header::after{height:6px;background:linear-gradient(90deg,#ff7a5c,#ffc61a,#3fbf8f)}
-header p{color:#e6eefa}
-.logo{color:#1e365f!important;background:#ffffff;border-color:#ff7a5c!important}
-.logo::before,.logo::after{border-color:#ffc61a!important}
-.install,.theme,header select{border-color:#ffd23f;background:#ffd23f;color:#14223a}
-.bar div{background:linear-gradient(90deg,#3fbf8f,#ffc61a)}
-.count,.qline b{color:#ffd23f}
-.rdb{border-color:#ffc61a;background:#ffd23f;color:#14223a}
-.pill.on,.modes button[aria-pressed="true"]{background:#1e365f;border-color:#1e365f;color:#fff}
-.player{background:#172b4c}
