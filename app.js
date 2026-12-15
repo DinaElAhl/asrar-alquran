@@ -80,14 +80,18 @@
   const norm = s => Array.from(String(s), nc).join("").replace(/[،؛؟.,;!?«»"()\[\]{}]/g, " ").replace(/\s+/g, " ").trim();
   const skel = s => s.replace(/ا/g, "").replace(/وو/g, "و").replace(/يي/g, "ي");
   const nameKey = s => norm(s).replace(/^ال/, "").replace(/\s+/g, "").replace(/^ال/, "");
+  // surah names typed in Latin letters (English / French): "baqara", "Al-Maidah", "an nisa"
+  const latKey = s => String(s).toLowerCase().normalize("NFD").replace(/[^a-z]/g, "");
+  const latKeys = lat => { const full = latKey(lat), m = String(lat).match(/^[A-Za-z]{1,3}-(.+)$/); return m ? [full, latKey(m[1])] : [full]; };
+  const latMatch = (lat, k) => !!lat && k.length >= 3 && latKeys(lat).some(x => x === k || x.startsWith(k));
 
   // what a typed query holds: numbers, words, and a hint word (page / verse)
   function parse(q){
     let t = norm(q);
     let kind = "";
-    if (/(^|\s)صفحه(\s|$)/.test(t)) kind = "page";
-    if (/(^|\s)(ايه|ايات|الايه)(\s|$)/.test(t)) kind = kind || "ayah";
-    t = t.replace(/(^|\s)(سوره|صفحه|ايه|ايات|الايه|رقم)(?=\s|$)/g, " ");
+    if (/(^|\s)(صفحه|page|pages|pg|p)(\s|$)/.test(t)) kind = "page";
+    if (/(^|\s)(ايه|ايات|الايه|verse|verses|ayah|aya|ayat|verset|versets)(\s|$)/.test(t)) kind = kind || "ayah";
+    t = t.replace(/(^|\s)(سوره|صفحه|ايه|ايات|الايه|رقم|surah|sura|surat|sourate|page|pages|pg|p|verse|verses|ayah|aya|ayat|verset|versets|number|no|numero|numéro|n°)(?=\s|$)/g, " ");
     const ref = t.match(/(\d+)\s*[:\/\-]\s*(\d+)/);
     t = t.replace(/[:\/\-]/g, " ").replace(/\s+/g, " ").trim();
     const parts = t.split(" ").filter(Boolean);
@@ -97,6 +101,7 @@
   }
   const surahHas = (e, words) => {
     if (!words) return true;
+    if (/[a-z]/i.test(words) && window.surahLatin) return latMatch(window.surahLatin(e.s), latKey(words));
     return nameKey(e.s).includes(nameKey(words));
   };
 
@@ -131,6 +136,12 @@
   // which surah a group of words names (exact name first, then a name that starts with it)
   function findSurah(words){
     if (!Q || !words) return null;
+    if (/[a-z]/i.test(words) && window.SURAH_LATIN) {
+      const k = latKey(words), L2 = window.SURAH_LATIN;
+      let i = L2.findIndex(x => latKeys(x).includes(k));
+      if (i < 0) i = L2.findIndex(x => latMatch(x, k));
+      return i < 0 ? null : (Q.names.find(x => x.i === i + 1) || null);
+    }
     const k = nameKey(words);
     if (!k) return null;
     return Q.names.find(x => x.key === k) || (k.length >= 3 ? Q.names.find(x => x.key.startsWith(k)) : null) || null;
@@ -284,7 +295,7 @@
       if (r.textHits) h += `<div class="rhead">${r.total > 1 ? T("{n} آية فيها “{w}”", {n: r.total, w: esc(parse(q).words)}) : T("آية واحدة فيها “{w}”", {w: esc(parse(q).words)})}</div>`;
       h += r.verses.slice(0, shown).map(v => `
       <button class="vitem" data-p="${v.p}">
-        <span class="vref"><b>${esc(Q.nameOf(v.s))} ${v.a}</b><small>${T("صفحة {n}", {n: v.p})}</small>${epBadge(v.p)}</span>
+        <span class="vref"><b>${esc(LANG !== "ar" && window.surahLatin && window.surahLatin(Q.nameOf(v.s)) ? window.surahLatin(Q.nameOf(v.s)) + " · " + Q.nameOf(v.s) : Q.nameOf(v.s))} ${v.a}</b><small>${T("صفحة {n}", {n: v.p})}</small>${epBadge(v.p)}</span>
         <span class="vtext">${r.textHits ? highlight(v.t, q, r.hl) : esc(v.t)}</span>
       </button>`).join("");
       if (r.verses.length > shown) h += `<button class="pill more" id="more">${T("عرض المزيد ({n})", {n: Math.min(r.verses.length, MAXV) - shown})}</button>`;
