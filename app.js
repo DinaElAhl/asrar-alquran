@@ -659,7 +659,7 @@
     $("mus").hidden = !reading;
     $("sheet").classList.toggle("reading", reading);
     $("read").setAttribute("aria-pressed", String(reading));
-    $("read").textContent = reading ? T("📖 أخفِ الصفحة") : T("📖 اقرأ الصفحة");
+    $("read").textContent = reading ? T("أخفِ الصفحة") : T("اقرأ الصفحة");
     if (reading && cur != null) renderMushaf(cur);
     if (typeof placeSoon === "function") placeSoon();
   }
@@ -731,14 +731,14 @@
     const on = versesOn(p);
     let list = on.filter(v => e.f && e.t && Q.nameOf(v.s) === e.s && v.a >= e.f && v.a <= e.t);
     if (!list.length) list = on;
-    const short = t => { const w = t.split(" "); return w.length > 9 ? w.slice(0, 9).join(" ") + " …" : t; };
+    const short = (t, v) => { if (v && v.a === 1 && v.s !== 1 && v.s !== 9 && t.startsWith(Q.bism)) t = t.slice(Q.bism.length).trim(); const w = t.split(" "); return w.length > 9 ? w.slice(0, 9).join(" ") + " …" : t; };
     const sum = (window.SUMMARIES || {})[p];
     let h = `<div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
       + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span>`
       + `<span>${T("{n} آية", {n: list.length})}</span></div>`;
     if (sum) h += `<div class="bsum">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`;
     h += `<p class="bhd">${T("الآيات التي تشرحها الحلقة")}</p><ol class="blist">`
-      + list.map(v => `<li><button type="button" data-a="${v.a}"><b>${AR(v.a)}</b><span lang="ar">${esc(short(v.t))}</span></button></li>`).join("") + `</ol>`;
+      + list.map(v => `<li><button type="button" data-a="${v.a}"><b>${AR(v.a)}</b><span lang="ar">${esc(short(v.t, v))}</span></button></li>`).join("") + `</ol>`;
     h += `<p class="bwho">${T("تقديم محمد خاطر والشيخ السيد شلبي")}</p>`;
     box.innerHTML = h;
   }
@@ -760,7 +760,7 @@
     const n = noteOf(p);
     const on = !!(n && n.b);
     $("bm").setAttribute("aria-pressed", String(on));
-    $("bm").textContent = on ? T("★ محفوظة") : T("☆ احفظ الصفحة");
+    $("bm").textContent = on ? T("محفوظة") : T("احفظ الصفحة");
     $("note").value = n && n.n ? n.n : "";
     $("noteS").textContent = "";
   }

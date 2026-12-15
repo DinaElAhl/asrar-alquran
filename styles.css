@@ -150,8 +150,8 @@ footer a{color:var(--blue)}
 
 /* ---------- my bookmark, notes and share ---------- */
 .mine{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
-.mrow{display:flex;gap:8px;flex-wrap:wrap}
-.mrow .pill{flex:1;min-height:44px}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mrow .pill{min-height:44px;white-space:nowrap}
 .pill[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#071b3a}
 .mine label{color:var(--muted);font-weight:700;font-size:.9rem}
 .mine textarea{font:inherit;font-size:16px;line-height:1.7;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);resize:vertical;min-height:84px;width:100%}
@@ -207,7 +207,7 @@ html[data-theme="dark"] .sheet{box-shadow:0 -10px 30px rgba(0,0,0,.6)}
 #acctCode{letter-spacing:.08em;text-align:center;font-size:1.05rem;text-transform:uppercase}
 .acct .wide{width:100%;min-height:44px;margin-bottom:12px}
 .scode{font:700 1.2rem/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-align:center;padding:10px;border:1.5px dashed var(--blue);border-radius:12px;margin-bottom:8px;user-select:all;word-break:break-all}
-#acctIn .mrow{flex-wrap:wrap}
+#acctIn .mrow .pill:last-child{grid-column:1/-1}
 .acct small{color:var(--muted);min-height:1em}
 .acct small.err{color:#c0392b}
 .acct .lnk{border:0;background:none;color:var(--blue);font:inherit;cursor:pointer;justify-self:start;padding:4px 0}
