@@ -351,11 +351,11 @@
     const pc = pctOf(p), tt = TITLES[p], rel = RELATED[p] || [];
     const label = T("صفحة {p}، سورة {s}، شاهدت {pc}%{sv}", {p, s: esc(e.s), pc, sv: svL});
     const gs = gameStars(p);
-    const where = T("صفحة {p}", {p}) + (verses(e) ? " · " + verses(e) : "") + (gs ? ` · <span class="gst" aria-label="${T("{n} من 3 نجوم", {n: gs})}">${"★".repeat(gs)}<i>${"★".repeat(3 - gs)}</i></span>` : "");
+    const where = `<span class="vtag">▶ ${T("فيديو")}</span>` + T("صفحة {p}", {p}) + (verses(e) ? " · " + verses(e) : "") + (gs ? ` · <span class="gst" aria-label="${T("{n} من 3 نجوم", {n: gs})}">${"★".repeat(gs)}<i>${"★".repeat(3 - gs)}</i></span>` : "");
     const main = tt
       ? `<strong>${esc(tt[0])}</strong><small class="idea">${esc(tt[1])}</small><small>${where}</small>`
       : `<strong>${T("صفحة {p}", {p})}</strong><small>${verses(e) || ""}</small>`;
-    const relH = rel.length ? `<div class="rel"><span>${T("مرتبطة بـ")}</span>` + rel.map(r =>
+    const relH = rel.length ? `<div class="rel"><span>🔗 ${T("مرتبطة بـ")}</span>` + rel.map(r =>
       `<button type="button" class="rl" data-p="${r[0]}" aria-label="${T("سورة {s}، صفحة {p}", {s: esc(r[1]), p: r[0]})}: ${esc(r[3])}"><b>${esc(r[1])}</b><span>${esc(r[3])}</span></button>`).join("") + `</div>` : "";
     const cls = ["t", "ep", "card", pc >= 100 ? "done" : ""].join(" ").trim();
     return `<div class="pg${hiddenP(p) ? " hide" : ""}" data-pg="${p}"><button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}<span class="ct">${main}</span>${pc ? `<em>${pc}%</em>` : ""}${mark}</button>${relH}</div>`;
@@ -806,11 +806,11 @@
     const S = (window.SURAHS || {})[e.s];
     let h = `<p class="ptl">${T("نبذة عن الحلقة")} · ${T("صفحة {n}", {n: p})}</p><div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
       + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span></div>`;
-    h += `<h3 class="bhd">${T("ملخص الحلقة")}</h3>`;
+    h += `<h3 class="bhd"><span class="ic" aria-hidden="true">📝</span>${T("ملخص الحلقة")}</h3>`;
     h += sum ? `<div class="bsum" lang="ar" dir="rtl">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`
              : `<p class="bsoon">${T("ملخص هذه الحلقة يُضاف قريبًا.")}</p>`;
     if (S) {
-      h += `<h3 class="bhd">${T("عن سورة {s}", {s: esc(e.s)})}</h3>`
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">📖</span>${T("عن سورة {s}", {s: esc(e.s)})}</h3>`
         + `<div class="sfacts"><div><b>${AR(S.n)}</b><small>${T("ترتيبها في المصحف")}</small></div>`
         + `<div><b>${AR(S.ayas)}</b><small>${T("عدد آياتها")}</small></div>`
         + `<div><b>${T(S.type)}</b><small>${T("نزولها")}</small></div>`
@@ -860,17 +860,18 @@
     let h = ptl;
     const J = L.j || {}, keys = Object.keys(J).sort((a, b) => { const [x1, y1] = a.split(":").map(Number), [x2, y2] = b.split(":").map(Number); return x1 - x2 || y1 - y2; });
     if (keys.length) {
-      h += `<h3 class="bhd">${T("اذهب إلى شرح الآية")}</h3><div class="jchips">`
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">▶️</span>${T("اذهب إلى شرح الآية")}</h3><div class="jchips">`
         + keys.map(k => `<button class="jchip" data-k="${esc(k)}"><b>${T("آية {n}", {n: LANG === "ar" ? AR(k.split(":")[1]) : k.split(":")[1]})}</b><small>${sec(J[k])}</small></button>`).join("") + `</div>`;
     }
     if (L.w && L.w.length) {
-      h += `<h3 class="bhd">${T("كلمات الصفحة")}</h3><ul class="words" lang="ar" dir="rtl">`
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">🔤</span>${T("كلمات الصفحة")}</h3><ul class="words" lang="ar" dir="rtl">`
         + L.w.map(([w, r, m]) => `<li><span class="ww">${esc(w)}</span><span class="wr">${T("الجذر")}: ${esc(r)}</span><span class="wm">${esc(m)}</span></li>`).join("") + `</ul>`;
     }
-    const card = (t, x, c) => x ? `<div class="lcard ${c}"><h3 class="bhd">${T(t)}</h3><p lang="ar" dir="rtl">${esc(x)}</p></div>` : "";
+    const LIC = {lr: "💭", la: "✅", ll: "🌱"};
+    const card = (t, x, c) => x ? `<div class="lcard ${c}"><h3 class="bhd"><span class="ic" aria-hidden="true">${LIC[c]}</span>${T(t)}</h3><p lang="ar" dir="rtl">${esc(x)}</p></div>` : "";
     h += card("تدبّر", L.r, "lr") + card("عمل اليوم", L.a, "la") + card("تطبيق في الحياة", L.l, "ll");
     if (L.q && L.q.length) {
-      h += `<h3 class="bhd">${T("اختبار سريع")}</h3><ol class="quiz" lang="ar" dir="rtl">`
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">❓</span>${T("اختبار سريع")}</h3><ol class="quiz" lang="ar" dir="rtl">`
         + L.q.map(([q, opts], i) => `<li data-i="${i}"><p>${esc(q)}</p><div class="qopts">${opts.map((o, j) => `<button class="qo" data-j="${j}">${esc(o)}</button>`).join("")}</div></li>`).join("")
         + `</ol><p class="qres" id="qres" aria-live="polite"></p>`;
     }

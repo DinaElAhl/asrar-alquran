@@ -32,6 +32,7 @@
     "ألوان المشاهدة:": ["Watch colours:", "Couleurs de visionnage :"],
     "سور القرآن وحلقاتها": ["Surahs and their episodes", "Les sourates et leurs épisodes"],
     "فيديو الحلقة": ["Episode video", "Vidéo de l'épisode"],
+    "فيديو": ["Video", "Vidéo"],
     "فيديو حلقة الصفحة {n}": ["Episode video, page {n}", "Vidéo de l'épisode, page {n}"],
     "الترجمة": ["Captions", "Sous-titres"],
     "غيّر نسبة المشاهدة": ["Change how much you watched", "Modifier le pourcentage vu"],

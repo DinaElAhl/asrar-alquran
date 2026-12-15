@@ -709,3 +709,34 @@ header p{color:#e6eefa}
 .rdb{border-color:#ffc61a;background:#ffd23f;color:#14223a}
 .pill.on,.modes button[aria-pressed="true"]{background:#1e365f;border-color:#1e365f;color:#fff}
 .player{background:#172b4c}
+
+/* Clear parts of an episode: icon + words, each part with its own colour */
+.sheet .lbl{display:flex;align-items:center;gap:8px;background:rgba(30,54,95,.07);border-inline-start:5px solid #1e365f;border-radius:10px;padding:8px 12px;margin:12px 0 8px;color:var(--ink);font-size:1rem}
+html[data-theme="dark"] .sheet .lbl{background:rgba(255,255,255,.07);border-color:#ffd23f}
+#vidL::before{content:"🎬"}
+.mine>.lbl::before{content:"✨"}
+.sheet .lbl::before{font-size:1.15rem;line-height:1}
+.mine label[for="note"]{display:flex;align-items:center;gap:6px;font-weight:800;margin-top:12px}
+.mine label[for="note"]::before{content:"✏️"}
+.ccrow span::before{margin-inline-end:4px}
+#ccRow span::before{content:"💬"}
+.ctls .ccrow:not(#ccRow) span::before{content:"⏩"}
+.mrow .pill{display:flex;align-items:center;justify-content:center;gap:6px;border-inline-start-width:6px}
+.mrow .pill::before{font-size:1.1rem;line-height:1}
+#brief{border-color:#1e365f;background:rgba(30,54,95,.07)}#brief::before{content:"📝"}
+#learn{border-color:#2f9e6b;background:rgba(63,191,143,.12);color:#1d6b49}#learn::before{content:"💡"}
+#play{border-color:#e8634a;background:rgba(255,122,92,.14);color:#a8361f}#play::before{content:"🎯"}
+#self{border-color:#3fbf8f;background:rgba(63,191,143,.16);color:#1d6b49}#self::before{content:"🧭"}
+#read{border-color:#e0a800;background:rgba(255,198,26,.2);color:#6b4b00}#read::before{content:"📖"}
+#bm::before{content:"⭐"}#share::before{content:"🔗"}
+html[data-theme="dark"] #learn,html[data-theme="dark"] #self{color:#8fe3bf}
+html[data-theme="dark"] #play{color:#ffb09e}html[data-theme="dark"] #read{color:#ffd23f}html[data-theme="dark"] #brief{color:#cfe0ff}
+.mrow .pill[aria-pressed="true"]{color:#14223a}
+#brf{border-top:5px solid #1e365f}
+#lrn{border-top:5px solid #2f9e6b}
+#mus{border-top:5px solid #e0a800}
+#musH::before{content:"📖 "}
+.bhd{display:flex;align-items:center;gap:6px}
+.bhd .ic{font-size:1.1rem;line-height:1}
+.vtag{display:inline-block;background:#1e365f;color:#fff;border-radius:6px;padding:0 6px;margin-inline-end:6px;font-weight:800;font-size:.75rem}
+html[data-theme="dark"] .vtag{background:#ffd23f;color:#14223a}
