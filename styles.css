@@ -496,3 +496,38 @@ html[data-theme="dark"] .qo.no{background:#5a1d1d;color:#fde0e0}
 .t.ep.card .bm{position:absolute;top:4px;inset-inline-end:8px}
 html[data-theme="dark"] .views button{background:rgba(255,255,255,.08);color:#fff}
 html[data-theme="dark"] .views button[aria-pressed="true"]{color:#0b2547}
+@media (max-width:560px){
+  .views{gap:5px}
+  .views span{flex-basis:100%;font-size:.85rem}
+  .views button{flex:1 1 0;padding:6px 8px;font-size:.92rem;white-space:nowrap}
+}
+
+/* episodes by surah */
+.grid[data-view="sura"]{display:block}
+details.sura{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:0 0 10px;overflow:hidden;box-shadow:0 1px 3px rgba(10,63,138,.06)}
+details.sura.hide{display:none}
+details.sura>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;
+  background:linear-gradient(90deg,rgba(255,216,77,.22),rgba(79,143,214,.10))}
+details.sura>summary::-webkit-details-marker{display:none}
+details.sura .ring.sr b{font-size:.72rem}
+details.sura .st{flex:1;display:grid;gap:2px;min-width:0}
+details.sura .st strong{color:var(--blue);font-weight:800;font-size:1.08rem}
+details.sura .st small{color:var(--muted);font-weight:600;font-size:.82rem}
+details.sura .sx{border:1.5px solid var(--blue);color:var(--blue);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem;background:var(--card)}
+details.sura[open] .sx{background:var(--blue);color:var(--white)}
+.pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;padding:10px}
+.pg{display:grid;gap:6px;align-content:start}
+.pg.hide{display:none}
+.pg .t.ep.card{width:100%}
+.t.ep.card small.idea{color:var(--ink);font-weight:600;font-size:.84rem;line-height:1.6}
+.rel{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:0 6px}
+.rel>span{color:var(--muted);font-size:.78rem;font-weight:700}
+.rl{display:inline-flex;gap:5px;align-items:center;border:1px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;padding:4px 10px;font:inherit;font-size:.78rem;cursor:pointer;text-align:start}
+.rl b{color:var(--blue);font-weight:800}
+.rl:hover{border-color:var(--blue)}
+html[data-theme="dark"] details.sura>summary{background:rgba(255,255,255,.05)}
+html[data-theme="dark"] .rl{background:rgba(255,255,255,.06);color:#fff}
+@media (max-width:560px){
+  .pgs{grid-template-columns:1fr;padding:8px}
+  details.sura>summary{padding:9px 10px;gap:10px}
+}

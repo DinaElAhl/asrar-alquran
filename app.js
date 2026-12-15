@@ -313,64 +313,88 @@
     box.innerHTML = `<div class="rlist">` + rs.map(epItem).join("") + `</div>`;
   }
 
-  // how the episode boxes show: page number, short title, or main idea
-  const VIEW_KEY = "asrar-view";
-  let view = LS.get(VIEW_KEY, "num");
-  if (!["num", "title", "idea"].includes(view)) view = "num";
+  // episodes grouped by surah: each surah opens to its pages, with title, main idea and related pages in other surahs
   const TITLES = window.TITLES || {};
+  const RELATED = window.RELATED || {};
+  const OPEN_KEY = "asrar-open";
+  let openS = LS.get(OPEN_KEY, null);
+  if (!Array.isArray(openS)) openS = null;
+  const SURS = [];
+  for (let p = 1; p <= TOTAL; p++) {
+    const e = byPage[p]; if (!e) continue;
+    const last = SURS[SURS.length - 1];
+    if (last && last[0] === e.s) last[1].push(p); else SURS.push([e.s, [p]]);
+  }
   function ring(p, pc){
     const b = band(pc);
     return `<span class="ring" style="--p:${pc};--c:${b ? b.c : "var(--line)"}"><b>${p}</b></span>`;
   }
-  function tileHTML(p){
+  function pagesWord(n){
+    if (n === 1) return T("صفحة واحدة");
+    if (n === 2) return T("صفحتان");
+    if (n >= 3 && n <= 10) return T("{n} صفحات", {n});
+    return T("{n} صفحة", {n});
+  }
+  function hiddenP(p){
     const e = byPage[p];
     const q = $("q").value.trim();
-    const textHide = q && usesText() && hitPages && !hitPages.has(p);
-    const sv = isSaved(p), mark = sv ? `<span class="bm" aria-hidden="true">★</span>` : "", svL = sv ? T("، محفوظة") : "";
-    if (!e) {
-      const gone = textHide || (onlySaved && !sv) || view !== "num";
-      return `<button class="t${gone ? " hide" : ""}" data-p="${p}" data-none="1" aria-label="${T("صفحة {p}، بدون حلقة{sv}", {p, sv: svL})}"><b>${p}</b>${mark}</button>`;
-    }
     const s = $("sur").value;
-    let hide = false;
-    if (s && e.s !== s && mode !== "ayah") hide = true;
-    if (onlyTodo && pctOf(p) >= 100) hide = true;
-    if (onlySaved && !sv) hide = true;
-    if (q) hide = hide || (usesText() ? !!textHide : !matches(e, q));
-    const pc = pctOf(p);
-    const tt = TITLES[p];
+    if (s && e.s !== s && mode !== "ayah") return true;
+    if (onlyTodo && pctOf(p) >= 100) return true;
+    if (onlySaved && !isSaved(p)) return true;
+    if (q) return usesText() ? !!(hitPages && !hitPages.has(p)) : !matches(e, q);
+    return false;
+  }
+  function tileHTML(p){
+    const e = byPage[p];
+    const sv = isSaved(p), mark = sv ? `<span class="bm" aria-hidden="true">★</span>` : "", svL = sv ? T("، محفوظة") : "";
+    const pc = pctOf(p), tt = TITLES[p], rel = RELATED[p] || [];
     const label = T("صفحة {p}، سورة {s}، شاهدت {pc}%{sv}", {p, s: esc(e.s), pc, sv: svL});
-    if (view === "num") {
-      const cls = ["t", "ep", "num", pc >= 100 ? "done" : "", hide ? "hide" : ""].join(" ").replace(/\s+/g, " ").trim();
-      return `<button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}${mark}</button>`;
-    }
-    const cls = ["t", "ep", "card", pc >= 100 ? "done" : "", hide ? "hide" : ""].join(" ").replace(/\s+/g, " ").trim();
-    const sub = T("سورة {s}", {s: esc(e.s)}) + (verses(e) ? " · " + verses(e) : "");
-    let main;
-    if (!tt) main = `<strong>${T("صفحة {p}", {p})}</strong><small>${sub}</small>`;
-    else if (view === "title") main = `<strong>${esc(tt[0])}</strong><small>${sub}</small>`;
-    else main = `<strong class="idea">${esc(tt[1])}</strong><small>${esc(tt[0])}</small>`;
-    return `<button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}<span class="ct">${main}</span>${pc ? `<em>${pc}%</em>` : ""}${mark}</button>`;
+    const where = T("صفحة {p}", {p}) + (verses(e) ? " · " + verses(e) : "");
+    const main = tt
+      ? `<strong>${esc(tt[0])}</strong><small class="idea">${esc(tt[1])}</small><small>${where}</small>`
+      : `<strong>${T("صفحة {p}", {p})}</strong><small>${verses(e) || ""}</small>`;
+    const relH = rel.length ? `<div class="rel"><span>${T("مرتبطة بـ")}</span>` + rel.map(r =>
+      `<button type="button" class="rl" data-p="${r[0]}" aria-label="${T("سورة {s}، صفحة {p}", {s: esc(r[1]), p: r[0]})}: ${esc(r[3])}"><b>${esc(r[1])}</b><span>${esc(r[3])}</span></button>`).join("") + `</div>` : "";
+    const cls = ["t", "ep", "card", pc >= 100 ? "done" : ""].join(" ").trim();
+    return `<div class="pg${hiddenP(p) ? " hide" : ""}" data-pg="${p}"><button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}<span class="ct">${main}</span>${pc ? `<em>${pc}%</em>` : ""}${mark}</button>${relH}</div>`;
   }
-  function setView(v){
-    view = v; LS.set(VIEW_KEY, v);
-    $("grid").dataset.view = v;
-    document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
-    render();
+  const filtering = () => !!($("q").value.trim() || onlyTodo || onlySaved || $("sur").value);
+  function defaultOpen(){
+    const p = Object.keys(byPage).map(Number).sort((a, b) => a - b).find(p => pctOf(p) < 100);
+    return byPage[p || 1] ? byPage[p || 1].s : (SURS[0] && SURS[0][0]);
   }
-  $("views").addEventListener("click", ev => {
-    const b = ev.target.closest("[data-v]"); if (b) setView(b.dataset.v);
-  });
-  $("grid").dataset.view = view;
-  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
   function render(){
     renderResults();          // works out which pages match first
+    const f = filtering();
+    const open = new Set(openS || [defaultOpen()]);
     let h = "";
-    for (let p = 1; p <= TOTAL; p++) h += tileHTML(p);
+    for (const [name, pages] of SURS) {
+      const shown = pages.filter(p => !hiddenP(p)).length;
+      const avg = Math.round(pages.reduce((a, p) => a + pctOf(p), 0) / pages.length);
+      const isOpen = f ? shown > 0 : open.has(name);
+      const b = band(avg);
+      h += `<details class="sura${f && !shown ? " hide" : ""}" data-s="${esc(name)}"${isOpen ? " open" : ""}>` +
+        `<summary><span class="ring sr" style="--p:${avg};--c:${b ? b.c : "var(--line)"}"><b>${avg}%</b></span>` +
+        `<span class="st"><strong>${T("سورة {s}", {s: esc(name)})}</strong><small>${pagesWord(pages.length)}${f ? " · " + T("ظاهر {n}", {n: shown}) : ""}</small></span>` +
+        `<span class="sx">${isOpen ? T("إخفاء") : T("عرض")}</span></summary>` +
+        `<div class="pgs">${isOpen ? pages.map(tileHTML).join("") : ""}</div></details>`;
+    }
     $("grid").innerHTML = h;
   }
+  $("grid").addEventListener("toggle", ev => {
+    const d = ev.target; if (!d.classList || !d.classList.contains("sura")) return;
+    const name = d.dataset.s, pages = (SURS.find(x => esc(x[0]) === name) || [0, []])[1];
+    const box = d.querySelector(".pgs");
+    if (d.open && !box.innerHTML) box.innerHTML = pages.map(tileHTML).join("");
+    d.querySelector(".sx").textContent = d.open ? T("إخفاء") : T("عرض");
+    if (filtering()) return;
+    const now = [...$("grid").querySelectorAll("details.sura[open]")].map(x => x.dataset.s);
+    openS = SURS.map(x => x[0]).filter(n => now.includes(esc(n)));
+    LS.set(OPEN_KEY, openS);
+  }, true);
   function updateTile(p){
-    const old = $("grid").querySelector(`[data-p="${p}"]`);
+    const old = $("grid").querySelector(`[data-pg="${p}"]`);
     if (!old) return;
     const tmp = document.createElement("div"); tmp.innerHTML = tileHTML(p);
     old.replaceWith(tmp.firstElementChild);
