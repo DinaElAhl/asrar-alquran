@@ -9,3 +9,6 @@ header p{color:#d8e4f3}
 .logo::before,.logo::after{border-color:#ffc83d!important}
 .install,.theme{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);color:#fff}
 .bar{background:rgba(255,255,255,.2)}
+.count,.qline b{color:#ffd34d}
+header select{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);color:#fff}
+header select option{color:#16243a}
