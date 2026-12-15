@@ -722,34 +722,29 @@
   function renderBrief(p){
     const e = byPage[p], box = $("brfB");
     if (!e) { box.textContent = ""; return; }
-    if (!Q) {
-      box.innerHTML = `<p class="wait">${T("جارٍ تحميل نص الصفحة…")}</p>`;
-      loadQuran().then(() => { if (cur === p && briefOn) renderBrief(p); })
-        .catch(() => { if (cur === p) box.innerHTML = `<p class="wait">${T("تعذّر تحميل نص الصفحة الآن. تأكد من الاتصال وحاول مرة أخرى.")}</p>`; });
-      return;
-    }
-    const on = versesOn(p);
-    let list = on.filter(v => e.f && e.t && Q.nameOf(v.s) === e.s && v.a >= e.f && v.a <= e.t);
-    if (!list.length) list = on;
-    const short = (t, v) => { if (v && v.a === 1 && v.s !== 1 && v.s !== 9 && t.startsWith(Q.bism)) t = t.slice(Q.bism.length).trim(); const w = t.split(" "); return w.length > 9 ? w.slice(0, 9).join(" ") + " …" : t; };
     const sum = (window.SUMMARIES || {})[p];
+    const S = (window.SURAHS || {})[e.s];
     let h = `<div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
-      + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span>`
-      + `<span>${T("{n} آية", {n: list.length})}</span></div>`;
-    if (sum) h += `<div class="bsum">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`;
-    h += `<p class="bhd">${T("الآيات التي تشرحها الحلقة")}</p><ol class="blist">`
-      + list.map(v => `<li><button type="button" data-a="${v.a}"><b>${AR(v.a)}</b><span lang="ar">${esc(short(v.t, v))}</span></button></li>`).join("") + `</ol>`;
+      + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span></div>`;
+    h += `<h3 class="bhd">${T("ملخص الحلقة")}</h3>`;
+    h += sum ? `<div class="bsum" lang="ar" dir="rtl">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`
+             : `<p class="bsoon">${T("ملخص هذه الحلقة يُضاف قريبًا.")}</p>`;
+    if (S) {
+      h += `<h3 class="bhd">${T("عن سورة {s}", {s: esc(e.s)})}</h3>`
+        + `<div class="sfacts"><div><b>${AR(S.n)}</b><small>${T("ترتيبها في المصحف")}</small></div>`
+        + `<div><b>${AR(S.ayas)}</b><small>${T("عدد آياتها")}</small></div>`
+        + `<div><b>${T(S.type)}</b><small>${T("نزولها")}</small></div>`
+        + `<div><b>${AR(S.rev)}</b><small>${T("ترتيب النزول")}</small></div></div>`
+        + `<dl class="sinfo" lang="ar" dir="rtl">`
+        + (S.why ? `<dt>سبب التسمية</dt><dd>${esc(S.why)}</dd>` : "")
+        + (S.other ? `<dt>أسماء أخرى</dt><dd>${esc(S.other)}</dd>` : "")
+        + (S.theme ? `<dt>موضوعها</dt><dd>${esc(S.theme)}</dd>` : "")
+        + `</dl>`
+        + (S.facts && S.facts.length ? `<p class="bhd2" lang="ar" dir="rtl">لطائف عن السورة</p><ul class="sfl" lang="ar" dir="rtl">${S.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "");
+    }
     h += `<p class="bwho">${T("تقديم محمد خاطر والشيخ السيد شلبي")}</p>`;
     box.innerHTML = h;
   }
-  // a verse in the brief opens the Mushaf page beside the video
-  $("brfB").addEventListener("click", ev => {
-    const b = ev.target.closest("[data-a]"); if (!b) return;
-    if (!reading) setReading(true);
-    const m = $("musT"), spans = m.querySelectorAll("span.ep, span:not(.an):not(.sh):not(.bs)");
-    const want = "﴿" + AR(b.dataset.a) + "﴾";
-    for (const sp of spans) { const n = sp.querySelector(".an"); if (n && n.textContent === want) { sp.scrollIntoView({block: "center", behavior: "smooth"}); sp.classList.add("flash"); setTimeout(() => sp.classList.remove("flash"), 1600); break; } }
-  });
 
   // shared with the whole-Quran reader (reader.js)
   window.ASRAR = {T, LANG, AR, TOTAL, byPage, pctOf, verses, juzOf, versesOn, pageFrag, loadQuran,
