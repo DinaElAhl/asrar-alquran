@@ -654,3 +654,9 @@ html[data-theme="dark"] .go,html[data-theme="dark"] .gt,html[data-theme="dark"] 
 @media (min-width:1500px){
   main{grid-template-columns:360px minmax(0,1fr)}
 }
+@media (min-width:700px){
+  .gbody{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 26px 26px;margin-top:16px;box-shadow:0 12px 30px var(--shd,rgba(10,63,138,.12))}
+  .gmatch .gw,.gmatch .gm{min-height:64px;display:flex;align-items:center;justify-content:center}
+  .gverse,.gtf,.gself li{background:var(--page)}
+}
+@media (min-width:1100px){.gbody{padding:30px 40px 34px}.game{padding-top:calc(36px + var(--st,0px))}}

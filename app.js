@@ -729,7 +729,7 @@
   $("sM").addEventListener("click", closeSheet);
 
   // ---------- the Mushaf page: hidden until someone taps «اقرأ الصفحة» ----------
-  let reading = false;
+  let reading = !!(window.matchMedia && matchMedia("(min-width:1100px)").matches); // wide screens show the page beside the video
   function setReading(on){
     reading = !!on;
     $("mus").hidden = !reading;
