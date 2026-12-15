@@ -823,7 +823,7 @@
     else if (t !== "light") { try { dark = window.matchMedia("(prefers-color-scheme: dark)").matches; } catch(x){} }
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     $("theme").setAttribute("aria-pressed", String(dark));
-    $("theme").textContent = dark ? T("☀︎ نهاري") : T("☾ ليلي");
+    $("theme").textContent = dark ? T("نهاري") : T("ليلي");
     const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = dark ? "dark" : "light";
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#0a2a20" : "#073b2c";
   }
