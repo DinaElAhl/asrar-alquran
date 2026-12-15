@@ -109,25 +109,26 @@
     if (L && L.q) shuffle(L.q.map((x, i) => i)).forEach(i => { const t = qTF(p, i); if (t) out.push(t); });
     return out;
   }
-  function surahGame(pages){
+  function surahGame(pages, want){
     const ok = pages.filter(p => LEARN()[p]); if (!ok.length) return [];
+    want = want || Math.max(12, Math.min(30, ok.length * 5));
     const pool = []; ok.forEach(p => (LEARN()[p].w || []).forEach(w => pool.push(w)));
-    const used = new Set(), out = [], kinds = ["which", "fill", "mean", "tf", "order"];
+    const used = new Set(), seen = new Set(), out = [], kinds = ["which", "fill", "mean", "tf", "order"];
+    const fresh = (q, key) => { if (!q || seen.has(key)) return null; seen.add(key); return q; };
     let tries = 0;
-    while (out.length < 12 && tries++ < 80) {
+    while (out.length < want && tries++ < want * 12) {
       const p = ok[Math.floor(Math.random() * ok.length)], k = kinds[out.length % kinds.length];
       let q = null;
-      if (k === "which" && ok.length >= 3) q = qWhich(p, ok);
+      if (k === "which" && ok.length >= 3) { q = qWhich(p, ok); q = q && fresh(q, "w" + q.verse.before); }
       else if (k === "fill") q = qFill(p, used);
-      else if (k === "mean") q = qMean(p, pool);
-      else if (k === "tf") { const L = LEARN()[p]; q = L && L.q ? qTF(p, Math.floor(Math.random() * L.q.length)) : null; }
-      else if (k === "order") q = qOrder(p);
-      if (!q) q = qFill(p, used) || qMean(p, pool);
+      else if (k === "mean") { q = qMean(p, pool); q = q && fresh(q, "m" + q.big); }
+      else if (k === "tf") { const L = LEARN()[p]; const i = L && L.q ? Math.floor(Math.random() * L.q.length) : -1; q = i >= 0 ? fresh(qTF(p, i), "t" + p + ":" + i) : null; }
+      else if (k === "order") { q = qOrder(p); q = q && fresh(q, "o" + q.items.map(x => x.t).sort().join("|")); }
+      if (!q) q = qFill(p, used);
       if (q) out.push(q);
     }
-    return out;
+    return shuffle(out);
   }
-
   // ---------- the game screen ----------
   const box = document.createElement("div");
   box.className = "game"; box.id = "game"; box.hidden = true;
@@ -137,9 +138,10 @@
   document.body.appendChild(box);
 
   let G = null;   // {title, kind:"page"|"surah", id, qs, i, pts, missed:[], first:[]}
-  function start(title, kind, id, qs){
+  function start(title, kind, id, qs, extra){
     if (!qs.length) return;
-    G = {title, kind, id, qs, i: 0, pts: 0, right: 0, missed: [], retry: false};
+    const keep = G && G.id === id ? {pages: G.pages, want: G.want} : {};
+    G = Object.assign({title, kind, id, qs, i: 0, pts: 0, right: 0, missed: [], retry: false}, keep, extra || {});
     R = null; box.classList.remove("self");
     box.hidden = false; document.documentElement.classList.add("gopen");
     $("gmT").textContent = title;
@@ -217,7 +219,7 @@
     const q = G.qs[G.i];
     if (t.id === "gmGo") { G.i++; if (G.i >= G.qs.length) result(); else show(); return; }
     if (t.id === "gmC") { close(); return; }
-    if (t.id === "gmA") { const k = G.kind, id = G.id, title = G.title; start(title, k, id, k === "page" ? pageGame(id) : surahGame(surahPages(id))); return; }
+    if (t.id === "gmA") { const k = G.kind, id = G.id, title = G.title; start(title, k, id, k === "page" ? pageGame(id) : surahGame(G.pages || surahPages(id), G.want)); return; }
     if (t.id === "gmR") { const m = G.missed.map(x => G.kind === "page" || x.k !== "match" ? x : x); const title = G.title, k = G.kind, id = G.id; start(title, k, id, shuffle(m)); G.retry = true; return; }
     if (!q || q.done) return;
     if (q.k === "mc" && t.classList.contains("go")) {
@@ -314,7 +316,11 @@
     ready().then(() => start(T("اختبر نفسك: صفحة {n}", {n: num(p)}), "page", p, pageGame(p)));
   }
   function startSurah(name){
-    ready().then(() => start(T("تحدي سورة {s}", {s: name}), "surah", name, surahGame(surahPages(name))));
+    ready().then(() => { const ps = surahPages(name), qs = surahGame(ps); start(T("تحدي سورة {s}", {s: name}), "surah", name, qs, {pages: ps, want: qs.length}); });
+  }
+  function startPart(name, a, b){
+    const ps = surahPages(name).filter(p => p >= a && p <= b);
+    ready().then(() => { const qs = surahGame(ps, 20); start(T("تحدي الصفحات {a} إلى {b}", {a: num(a), b: num(b)}), "surah", name + ":" + a + "-" + b, qs, {pages: ps, want: qs.length}); });
   }
   window.ASRAR_GAME = {startPage, startSurah, load, stars: p => Number(obj(load().pages[p]).s) || 0,
     surahStars: s => Number(obj(load().surah[s]).s) || 0, has: p => !!LEARN()[p], surahHas: s => surahPages(s).some(p => LEARN()[p])};
@@ -323,6 +329,7 @@
     const b = ev.target.closest("#play, #self, .chal"); if (!b) return;
     if (b.id === "self") { const p = A.cur(); if (p != null) startSelf(p); return; }
     if (b.id === "play") { const p = A.cur(); if (p != null) startPage(p); }
+    else if (b.dataset.a) startPart(b.dataset.s, Number(b.dataset.a), Number(b.dataset.b));
     else startSurah(b.dataset.s);
   });
 })();

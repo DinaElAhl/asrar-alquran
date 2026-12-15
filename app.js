@@ -375,11 +375,30 @@
   const GAME_KEY = "asrar-game";
   const gameData = () => { const g = LS.get(GAME_KEY, {}); return g && typeof g === "object" ? g : {}; };
   const gameStars = p => { const x = (gameData().pages || {})[p]; return x ? Math.min(3, Number(x.s) || 0) : 0; };
+  // a challenge after every 5 pages of a surah (a short last group joins the one before), and a bigger one at its end
+  function groupsOf(pages){
+    const g = [];
+    for (let i = 0; i < pages.length; i += 5) g.push(pages.slice(i, i + 5));
+    if (g.length > 1 && g[g.length - 1].length < 3) { const last = g.pop(); g[g.length - 1] = g[g.length - 1].concat(last); }
+    return g.length > 1 ? g : [];
+  }
+  const starsHTML = x => { const s = x ? Math.min(3, Number(x.s) || 0) : 0; return s ? `<span class="gst">${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></span>` : ""; };
+  function partHTML(name, ps){
+    if (!ps.some(p => LEARN()[p])) return "";
+    const a = ps[0], b = ps[ps.length - 1], x = (gameData().surah || {})[name + ":" + a + "-" + b];
+    return `<button type="button" class="chal part" data-s="${esc(name)}" data-a="${a}" data-b="${b}"><strong>🎯 ${T("تحدي الصفحات {a} إلى {b}", {a, b})}</strong>`
+      + `<small>${T("{n} سؤالًا من هذه الحلقات", {n: 20})}</small>${starsHTML(x)}</button>`;
+  }
   function chalHTML(name, pages){
-    if (!pages.some(p => LEARN()[p])) return "";
-    const x = (gameData().surah || {})[name], s = x ? Math.min(3, Number(x.s) || 0) : 0;
-    return `<button type="button" class="chal" data-s="${esc(name)}"><strong>${T("تحدي سورة {s}", {s: esc(name)})}</strong>`
-      + `<small>${T("أسئلة من كل حلقات السورة")}</small>${s ? `<span class="gst">${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></span>` : ""}</button>`;
+    const n = pages.filter(p => LEARN()[p]).length;
+    if (!n) return "";
+    return `<button type="button" class="chal" data-s="${esc(name)}"><strong>🏆 ${T("تحدي سورة {s}", {s: esc(name)})}</strong>`
+      + `<small>${T("{n} سؤالًا من كل حلقات السورة", {n: Math.max(12, Math.min(30, n * 5))})}</small>${starsHTML((gameData().surah || {})[name])}</button>`;
+  }
+  function listHTML(name, pages){
+    if (filtering()) return pages.map(tileHTML).join("") + chalHTML(name, pages);
+    const ends = new Map(groupsOf(pages).map(g => [g[g.length - 1], g]));
+    return pages.map(p => tileHTML(p) + (ends.has(p) ? partHTML(name, ends.get(p)) : "")).join("") + chalHTML(name, pages);
   }
   const filtering = () => !!($("q").value.trim() || onlyTodo || onlySaved || $("sur").value);
   function defaultOpen(){
@@ -400,7 +419,7 @@
         `<summary><span class="ring sr" style="--p:${avg};--c:${b ? b.c : "var(--line)"}"><b>${avg}%</b></span>` +
         `<span class="st"><strong>${T("سورة {s}", {s: esc(name)})}</strong><small>${pagesWord(pages.length)}${f ? " · " + T("ظاهر {n}", {n: shown}) : ""}</small></span>` +
         `<span class="sx">${isOpen ? T("إخفاء") : T("عرض")}</span></summary>` +
-        `<div class="pgs">${isOpen ? pages.map(tileHTML).join("") + chalHTML(name, pages) : ""}</div></details>`;
+        `<div class="pgs">${isOpen ? listHTML(name, pages) : ""}</div></details>`;
     }
     $("grid").innerHTML = h;
   }
@@ -408,7 +427,7 @@
     const d = ev.target; if (!d.classList || !d.classList.contains("sura")) return;
     const name = d.dataset.s, pages = (SURS.find(x => esc(x[0]) === name) || [0, []])[1];
     const box = d.querySelector(".pgs");
-    if (d.open && !box.innerHTML) box.innerHTML = pages.map(tileHTML).join("") + chalHTML(SURS.find(x => esc(x[0]) === name)[0], pages);
+    if (d.open && !box.innerHTML) box.innerHTML = listHTML(SURS.find(x => esc(x[0]) === name)[0], pages);
     d.querySelector(".sx").textContent = d.open ? T("إخفاء") : T("عرض");
     if (filtering()) return;
     const now = [...$("grid").querySelectorAll("details.sura[open]")].map(x => x.dataset.s);
