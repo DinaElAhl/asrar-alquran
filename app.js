@@ -350,7 +350,8 @@
     const sv = isSaved(p), mark = sv ? `<span class="bm" aria-hidden="true">★</span>` : "", svL = sv ? T("، محفوظة") : "";
     const pc = pctOf(p), tt = TITLES[p], rel = RELATED[p] || [];
     const label = T("صفحة {p}، سورة {s}، شاهدت {pc}%{sv}", {p, s: esc(e.s), pc, sv: svL});
-    const where = T("صفحة {p}", {p}) + (verses(e) ? " · " + verses(e) : "");
+    const gs = gameStars(p);
+    const where = T("صفحة {p}", {p}) + (verses(e) ? " · " + verses(e) : "") + (gs ? ` · <span class="gst" aria-label="${T("{n} من 3 نجوم", {n: gs})}">${"★".repeat(gs)}<i>${"★".repeat(3 - gs)}</i></span>` : "");
     const main = tt
       ? `<strong>${esc(tt[0])}</strong><small class="idea">${esc(tt[1])}</small><small>${where}</small>`
       : `<strong>${T("صفحة {p}", {p})}</strong><small>${verses(e) || ""}</small>`;
@@ -358,6 +359,16 @@
       `<button type="button" class="rl" data-p="${r[0]}" aria-label="${T("سورة {s}، صفحة {p}", {s: esc(r[1]), p: r[0]})}: ${esc(r[3])}"><b>${esc(r[1])}</b><span>${esc(r[3])}</span></button>`).join("") + `</div>` : "";
     const cls = ["t", "ep", "card", pc >= 100 ? "done" : ""].join(" ").trim();
     return `<div class="pg${hiddenP(p) ? " hide" : ""}" data-pg="${p}"><button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}<span class="ct">${main}</span>${pc ? `<em>${pc}%</em>` : ""}${mark}</button>${relH}</div>`;
+  }
+  // the self-test game (game.js) keeps its stars here; a surah challenge closes each surah's list
+  const GAME_KEY = "asrar-game";
+  const gameData = () => { const g = LS.get(GAME_KEY, {}); return g && typeof g === "object" ? g : {}; };
+  const gameStars = p => { const x = (gameData().pages || {})[p]; return x ? Math.min(3, Number(x.s) || 0) : 0; };
+  function chalHTML(name, pages){
+    if (!pages.some(p => LEARN()[p])) return "";
+    const x = (gameData().surah || {})[name], s = x ? Math.min(3, Number(x.s) || 0) : 0;
+    return `<button type="button" class="chal" data-s="${esc(name)}"><strong>${T("تحدي سورة {s}", {s: esc(name)})}</strong>`
+      + `<small>${T("أسئلة من كل حلقات السورة")}</small>${s ? `<span class="gst">${"★".repeat(s)}<i>${"★".repeat(3 - s)}</i></span>` : ""}</button>`;
   }
   const filtering = () => !!($("q").value.trim() || onlyTodo || onlySaved || $("sur").value);
   function defaultOpen(){
@@ -378,7 +389,7 @@
         `<summary><span class="ring sr" style="--p:${avg};--c:${b ? b.c : "var(--line)"}"><b>${avg}%</b></span>` +
         `<span class="st"><strong>${T("سورة {s}", {s: esc(name)})}</strong><small>${pagesWord(pages.length)}${f ? " · " + T("ظاهر {n}", {n: shown}) : ""}</small></span>` +
         `<span class="sx">${isOpen ? T("إخفاء") : T("عرض")}</span></summary>` +
-        `<div class="pgs">${isOpen ? pages.map(tileHTML).join("") : ""}</div></details>`;
+        `<div class="pgs">${isOpen ? pages.map(tileHTML).join("") + chalHTML(name, pages) : ""}</div></details>`;
     }
     $("grid").innerHTML = h;
   }
@@ -386,7 +397,7 @@
     const d = ev.target; if (!d.classList || !d.classList.contains("sura")) return;
     const name = d.dataset.s, pages = (SURS.find(x => esc(x[0]) === name) || [0, []])[1];
     const box = d.querySelector(".pgs");
-    if (d.open && !box.innerHTML) box.innerHTML = pages.map(tileHTML).join("");
+    if (d.open && !box.innerHTML) box.innerHTML = pages.map(tileHTML).join("") + chalHTML(SURS.find(x => esc(x[0]) === name)[0], pages);
     d.querySelector(".sx").textContent = d.open ? T("إخفاء") : T("عرض");
     if (filtering()) return;
     const now = [...$("grid").querySelectorAll("details.sura[open]")].map(x => x.dataset.s);
@@ -516,6 +527,8 @@
       renderPct(p);
     }
     renderMine(p);
+    $("play").hidden = !LEARN()[p];
+    $("self").hidden = !(window.REFLECT || {})[p];
     if (briefOn) renderBrief(p);
     if (learnOn) renderLearn(p);
     setReading(reading);
@@ -887,7 +900,7 @@
 
   // shared with the whole-Quran reader (reader.js)
   window.ASRAR = {T, LANG, AR, TOTAL, byPage, pctOf, verses, juzOf, versesOn, pageFrag, loadQuran,
-    open: p => open(p), getQ: () => Q, band};
+    open: p => open(p), getQ: () => Q, band, cur: () => cur};
 
   // ---------- my bookmarks and notes, kept on this device ----------
   function renderMine(p){
@@ -1010,10 +1023,12 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) measure(); });
   window.addEventListener("pagehide", measure);
 
+  document.addEventListener("asrar-game", () => render());
   // keep progress in step if the app is open in two tabs
   window.addEventListener("storage", ev => {
     if (ev.key === NOTES_KEY) { notes = LS.get(NOTES_KEY, {}) || {}; render(); if (cur != null) renderMine(cur); return; }
     if (ev.key === LAST_KEY) { renderResume(); return; }
+    if (ev.key === GAME_KEY) { render(); return; }
     if (ev.key === QUIZ_KEY) { quiz = LS.get(QUIZ_KEY, {}) || {}; stats(); if (cur != null && learnOn) showQuizBest(cur); return; }
     if (ev.key !== DONE_KEY) return;
     try { done = JSON.parse(ev.newValue || "{}") || {}; } catch(e){ done = {}; }

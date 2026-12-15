@@ -531,3 +531,76 @@ html[data-theme="dark"] .rl{background:rgba(255,255,255,.06);color:#fff}
   .pgs{grid-template-columns:1fr;padding:8px}
   details.sura>summary{padding:9px 10px;gap:10px}
 }
+
+/* self-test game */
+.pill.play{background:var(--gold);border-color:var(--gold);color:#0b2547;font-weight:800}
+html.gopen{overflow:hidden}
+.game{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--page);color:var(--ink);
+  padding:calc(10px + var(--st,0px)) calc(14px + var(--sr,0px)) calc(14px + var(--sb,0px)) calc(14px + var(--sl,0px));overflow:auto}
+.game[hidden]{display:none}
+.gtop{display:flex;align-items:center;gap:10px;max-width:640px;width:100%;margin:0 auto}
+.gtop b{flex:1;color:var(--blue);font-size:1.05rem;font-weight:800;text-align:center}
+.gx{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-weight:700;cursor:pointer}
+.gpts{background:var(--gold);color:#0b2547;border-radius:999px;padding:5px 12px;font-weight:800;font-size:.9rem;white-space:nowrap}
+.gbar{max-width:640px;width:100%;margin:10px auto 4px;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.gbar div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--blue));border-radius:9px;transition:width .35s}
+.gbody{max-width:640px;width:100%;margin:0 auto;padding:8px 0 20px}
+.gbody h3{color:var(--blue);font-size:1.2rem;margin:6px 0 12px;text-align:center}
+.gcount{color:var(--muted);font-weight:700;font-size:.85rem;text-align:center;margin:6px 0 0}
+.gsub{color:var(--muted);text-align:center;margin:-6px 0 10px;font-size:.9rem}
+.gbig{font-family:"Amiri",serif;font-size:2.2rem;text-align:center;margin:8px 0 14px;color:var(--ink)}
+.gverse{font-family:"Amiri",serif;font-size:1.45rem;line-height:2.2;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 14px;text-align:center}
+.gverse small{font-family:inherit;color:var(--muted);font-size:.8rem}
+.gblank{display:inline-block;min-width:70px;border-bottom:3px solid var(--gold);color:transparent}
+.gopts{display:grid;gap:10px}
+.gopts.two{grid-template-columns:1fr 1fr}
+.go,.gt,.gw,.gm,.gi{font:inherit;cursor:pointer;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-size:1.05rem;font-weight:700;text-align:center;transition:transform .1s,background .2s}
+.go{font-family:"Amiri",serif;font-size:1.3rem}
+.go:active,.gt:active,.gw:active,.gm:active,.gi:active{transform:scale(.97)}
+.ok{background:#d9f5e5 !important;border-color:#169b62 !important;color:#0b4a2c !important}
+.no{background:#ffe1de !important;border-color:#e0503f !important;color:#7a1d12 !important}
+.no2{opacity:.55}
+.sel{border-color:var(--gold) !important;background:#fff4c7 !important;color:#0b2547 !important}
+.shake{animation:gshake .35s;border-color:#e0503f !important}
+@keyframes gshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gmatch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gmatch>div{display:grid;gap:10px;align-content:start}
+.gw{font-family:"Amiri",serif;font-size:1.35rem}
+.gm{font-size:.92rem;font-weight:600;line-height:1.5}
+.gord{display:grid;gap:10px}
+.gi{font-family:"Amiri",serif;font-size:1.25rem;line-height:1.9;text-align:start;display:flex;gap:10px;align-items:center}
+.gn{flex:0 0 30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-family:system-ui,sans-serif;font-size:.95rem}
+.gi.ok .gn{background:#169b62;color:#fff}
+.gtf{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin:0 0 14px;text-align:center}
+.gtf p{margin:4px 0;font-weight:700}
+.gtf .gans{color:var(--blue);font-size:1.15rem}
+.gnext{margin-top:14px;text-align:center}
+.gok,.gno{font-weight:800;font-size:1.05rem;margin:0 0 10px}
+.gok{color:#169b62}.gno{color:#c53b2c}
+.gbtn{display:block;width:100%;max-width:360px;margin:8px auto 0;font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;border:0;border-radius:999px;padding:12px 18px;background:var(--blue);color:#fff}
+.gbtn.alt{background:var(--card);color:var(--blue);border:2px solid var(--blue)}
+.gres{text-align:center;padding-top:20px}
+.gstars{font-size:3.4rem;color:var(--gold);letter-spacing:6px;line-height:1.2}
+.gstars span,.gst i{color:var(--line);font-style:normal}
+.gres h3{margin:8px 0}
+.gres p{margin:6px 0;font-weight:700}
+.gstreak{display:inline-block;background:#fff4c7;color:#0b2547;border-radius:999px;padding:6px 16px;margin:8px 0 10px !important}
+.gst{color:var(--gold);letter-spacing:1px}
+.chal{display:grid;gap:3px;width:100%;grid-column:1/-1;font:inherit;cursor:pointer;text-align:center;border:2px dashed var(--gold);background:linear-gradient(90deg,rgba(255,216,77,.28),rgba(79,143,214,.14));color:var(--ink);border-radius:16px;padding:12px 14px}
+.chal strong{color:var(--blue);font-size:1.08rem;font-weight:800}
+.chal small{color:var(--muted);font-weight:600}
+.chal .gst{font-size:1.2rem}
+html[data-theme="dark"] .go,html[data-theme="dark"] .gt,html[data-theme="dark"] .gw,html[data-theme="dark"] .gm,html[data-theme="dark"] .gi{background:rgba(255,255,255,.06);color:#fff}
+@media (max-width:560px){.gverse{font-size:1.25rem}.gbig{font-size:1.9rem}.gw{font-size:1.2rem}.gm{font-size:.85rem}}
+.gsub2{color:var(--muted);text-align:center;margin:10px 0 14px;font-size:.92rem;line-height:1.7}
+.gself{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:gs}
+.gself li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.gself p{margin:0 0 10px;font-weight:700;line-height:1.8}
+.gch{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gc{font:inherit;cursor:pointer;border:2px solid var(--line);background:var(--page);color:var(--ink);border-radius:999px;padding:8px 6px;font-weight:700}
+.gc.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.gbtn:disabled{opacity:.45;cursor:default}
+.gtip{background:var(--card);border:1px solid var(--line);border-inline-start:5px solid var(--gold);border-radius:14px;padding:12px 14px;margin:10px 0;text-align:start}
+.gtip b{color:var(--blue);display:block;margin-bottom:6px}
+.gtip p{margin:0 !important;font-weight:600 !important;line-height:1.8}
+.game.self .gpts{display:none}

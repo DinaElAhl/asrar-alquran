@@ -8,7 +8,7 @@
   const LANG = window.LANG || "ar", LOCALE = window.LOCALE || "ar-EG";
   const CFG = window.ASRAR_SYNC || {};
   const URL0 = String(CFG.url || "").replace(/\/+$/, ""), KEY = String(CFG.key || "");
-    const DONE_KEY = "asrar-progress-v1", NOTES_KEY = "asrar-notes", LAST_KEY = "asrar-last", CODE_KEY = "asrar-sync-code", QUIZ_KEY = "asrar-quiz";
+    const DONE_KEY = "asrar-progress-v1", NOTES_KEY = "asrar-notes", LAST_KEY = "asrar-last", CODE_KEY = "asrar-sync-code", QUIZ_KEY = "asrar-quiz", GAME_KEY = "asrar-game", REFLECT_KEY = "asrar-reflect";
   const $ = id => document.getElementById(id);
 
   // ---------- merging (kept pure so it can be tested on its own) ----------
@@ -35,16 +35,35 @@
       const v = Math.max(Number.isFinite(x) ? x : -1, Number.isFinite(y) ? y : -1);
       if (v >= 0) quiz[k] = Math.min(10, v);
     }
-    return {v: 1, progress, notes, last: last || null, quiz};
+    // the self-test game: best stars and points per page and surah, and the days-in-a-row count
+    const ga = obj(a.game), gb = obj(b.game), game = {pages: {}, surah: {}, streak: {}};
+    for (const part of ["pages", "surah"]) {
+      const x = obj(ga[part]), y = obj(gb[part]);
+      for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) {
+        const u = obj(x[k]), w = obj(y[k]);
+        const s = Math.min(3, Math.max(Number(u.s) || 0, Number(w.s) || 0)), bp = Math.max(Number(u.b) || 0, Number(w.b) || 0), n = Math.max(Number(u.n) || 0, Number(w.n) || 0);
+        if (n > 0 || s > 0) game[part][k] = {s, b: bp, n};
+      }
+    }
+    const sa = obj(ga.streak), sb = obj(gb.streak), dateOk = d => typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d);
+    const sl = !dateOk(sa.last) ? sb : !dateOk(sb.last) ? sa : (sb.last > sa.last || (sb.last === sa.last && (Number(sb.n) || 0) > (Number(sa.n) || 0)) ? sb : sa);
+    if (dateOk(sl.last)) game.streak = {last: sl.last, n: Number(sl.n) || 0, best: Math.max(Number(sa.best) || 0, Number(sb.best) || 0, Number(sl.n) || 0)};
+    // private self-review answers: the newest answers for each page win
+    const reflect = {}, ra = obj(a.reflect), rb = obj(b.reflect);
+    for (const k of new Set([...Object.keys(ra), ...Object.keys(rb)])) {
+      const x = obj(ra[k]), y = obj(rb[k]), w = (Number(y.t) || 0) > (Number(x.t) || 0) ? y : x;
+      if (Array.isArray(w.a)) reflect[k] = {a: w.a.slice(0, 10).map(v => (v === 0 || v === 1 || v === 2) ? v : null), t: Number(w.t) || 0};
+    }
+    return {v: 1, progress, notes, last: last || null, quiz, game, reflect};
   }
 
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } };
-  const localData = () => ({v: 1, progress: obj(read(DONE_KEY)), notes: obj(read(NOTES_KEY)), last: read(LAST_KEY), quiz: obj(read(QUIZ_KEY))});
+  const localData = () => ({v: 1, progress: obj(read(DONE_KEY)), notes: obj(read(NOTES_KEY)), last: read(LAST_KEY), quiz: obj(read(QUIZ_KEY)), game: obj(read(GAME_KEY)), reflect: obj(read(REFLECT_KEY))});
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
   // write merged data back on this device and let the app redraw (it listens for storage events)
   function applyLocal(d){
-    const pairs = [[DONE_KEY, d.progress], [NOTES_KEY, d.notes], [LAST_KEY, d.last], [QUIZ_KEY, d.quiz]];
+    const pairs = [[DONE_KEY, d.progress], [NOTES_KEY, d.notes], [LAST_KEY, d.last], [QUIZ_KEY, d.quiz], [GAME_KEY, d.game], [REFLECT_KEY, d.reflect]];
     for (const [k, v] of pairs) {
       const nv = JSON.stringify(v), ov = localStorage.getItem(k);
       if (nv === ov || (v == null && ov == null)) continue;
