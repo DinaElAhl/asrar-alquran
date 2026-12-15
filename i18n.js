@@ -9,6 +9,26 @@
   try { const s = localStorage.getItem(KEY); if (NAMES[s]) L = s; } catch (e) {}
 
   const D = {
+
+    // ---------- whole Quran and episode brief ----------
+    "المصحف كاملًا": ["The whole Quran", "Le Coran entier"],
+    "اقرأ صفحة صفحة، وافتح حلقة كل صفحة منه": ["Read page by page, and open each page's episode", "Lisez page par page et ouvrez l'épisode de chaque page"],
+    "تابع القراءة من صفحة {n}": ["Continue reading from page {n}", "Reprendre la lecture à la page {n}"],
+    "افتح": ["Open", "Ouvrir"],
+    "المصحف": ["The Quran", "Le Coran"],
+    "السور": ["Surahs", "Sourates"],
+    "السابقة": ["Previous", "Précédente"],
+    "التالية": ["Next", "Suivante"],
+    "انتقل إلى صفحة": ["Go to page", "Aller à la page"],
+    "الجزء {j} · صفحة {n}": ["Juz {j} · Page {n}", "Juz {j} · Page {n}"],
+    "شاهد حلقة هذه الصفحة": ["Watch this page's episode", "Regarder l'épisode de cette page"],
+    "لا توجد حلقة لهذه الصفحة بعد": ["No episode for this page yet", "Pas encore d'épisode pour cette page"],
+    "شاهدت {n}%": ["Watched {n}%", "Vu à {n} %"],
+    "نبذة عن الحلقة": ["About this episode", "À propos de l'épisode"],
+    "الجزء {n}": ["Juz {n}", "Juz {n}"],
+    "{n} آية": ["{n} verses", "{n} versets"],
+    "الآيات التي تشرحها الحلقة": ["Verses this episode explains", "Versets expliqués dans l'épisode"],
+    "تقديم محمد خاطر والشيخ السيد شلبي": ["Presented by Mohamed Khater and Sheikh El-Sayed Shalaby", "Présenté par Mohamed Khater et Cheikh El-Sayed Shalaby"],
     // ---------- page ----------
     "أسرار القرآن · حلقات المصحف": ["Asrar Al-Quran · Mushaf episodes", "Asrar Al-Quran · Épisodes du Mushaf"],
     "ثبّت التطبيق": ["Install app", "Installer l'app"],

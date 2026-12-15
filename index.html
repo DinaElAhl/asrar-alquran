@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>أسرار القرآن · حلقات المصحف</title>
 <meta name="description" content="تطبيق لتصفح حلقات بودكاست أسرار القرآن على صفحات المصحف. كل صفحة فيها حلقة تُشاهد داخل التطبيق، مع بحث ذكي بالكلمة أو الآية أو رقمها أو رقم الصفحة، ونسبة المشاهدة لكل حلقة.">
-<meta name="theme-color" content="#16304f">
+<meta name="theme-color" content="#2b0f4c">
 <meta name="color-scheme" content="light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -33,6 +33,11 @@
 
 <main>
   <button class="resume" id="resume" hidden><span class="ri" aria-hidden="true">▶</span><span><b id="rT"></b><small id="rS"></small></span></button>
+  <button class="mcard" id="mcard" type="button">
+    <span class="mcpage" aria-hidden="true"><span id="mcN">١</span></span>
+    <span class="mctx"><b>المصحف كاملًا</b><small id="mcS">اقرأ صفحة صفحة، وافتح حلقة كل صفحة منه</small></span>
+    <span class="mcgo">افتح</span>
+  </button>
   <div class="modes" id="modes" role="group" aria-label="البحث حسب">
     <button data-m="smart" aria-pressed="true">بحث ذكي</button>
     <button data-m="page" aria-pressed="false">الصفحة</button>
@@ -46,7 +51,7 @@
     <button class="pill" id="saved" aria-pressed="false">★ المحفوظة</button>
   </div>
   <div class="legend">
-    <span><i style="background:var(--white);border:1px solid var(--line)"></i>بدون حلقة</span>
+    <span><i style="background:var(--page);border:1px dashed #d8c08a"></i>بدون حلقة</span>
     <span><i style="background:var(--sky);border:1px solid var(--line)"></i>لم تُشاهَد</span>
     <span><i style="background:var(--b1)"></i>1 – 33%</span>
     <span><i style="background:var(--b2)"></i>34 – 66%</span>
@@ -97,10 +102,12 @@
       <div class="pcts"><div id="pcts"></div></div>
       <div class="mine">
         <div class="mrow">
+          <button class="pill" id="brief" aria-pressed="false" aria-controls="brf">نبذة عن الحلقة</button>
           <button class="pill" id="read" aria-pressed="false" aria-controls="mus">📖 اقرأ الصفحة</button>
           <button class="pill" id="bm" aria-pressed="false">☆ احفظ الصفحة</button>
           <button class="pill" id="share">↗ شارك</button>
         </div>
+        <section class="brief" id="brf" aria-label="نبذة عن الحلقة" hidden><div id="brfB"></div></section>
         <label for="note">ملاحظاتي</label>
         <textarea id="note" rows="3" placeholder="اكتب ملاحظة…"></textarea>
         <small class="nsaved" id="noteS" aria-live="polite"></small>
@@ -160,7 +167,9 @@
 <script src="i18n.js"></script>
 <script src="episodes.js"></script>
 <script src="config.js"></script>
+<script src="summaries.js"></script>
 <script src="app.js"></script>
+<script src="reader.js"></script>
 <script src="sync.js"></script>
 </body>
 </html>

@@ -437,6 +437,7 @@
   // ---------- open a page ----------
   function open(p){
     const e = byPage[p];
+    if (!e && typeof window.openReader === "function") { window.openReader(p); return; }
     cur = p;
     $("sY").hidden = true;
     if (!e) {
@@ -453,6 +454,7 @@
       renderPct(p);
     }
     renderMine(p);
+    if (briefOn) renderBrief(p);
     setReading(reading);
     showSheet("sheet");
     syncButtons();
@@ -663,19 +665,10 @@
   }
   $("read").addEventListener("click", () => setReading(!reading));
   const AR = n => String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[d]);
-  let mushafFor = 0;
-  function renderMushaf(p){
-    const box = $("musT");
-    $("musN").textContent = T("صفحة {n}", {n: LANG === "ar" ? AR(p) : p});
-    mushafFor = p;
-    if (!Q) {
-      box.innerHTML = `<span class="wait">${T("جارٍ تحميل نص الصفحة…")}</span>`;
-      loadQuran().then(() => { if (mushafFor === p) renderMushaf(p); })
-        .catch(() => { if (mushafFor === p) box.innerHTML = `<span class="wait">${T("تعذّر تحميل نص الصفحة الآن. تأكد من الاتصال وحاول مرة أخرى.")}</span>`; });
-      return;
-    }
+  // the text of one Mushaf page; with mark, the verses its episode explains are highlighted
+  function pageFrag(p, mark){
     const from = Q.pages[p] - 1, to = Q.pages[p + 1] - 1;
-    const e = byPage[p];
+    const e = mark ? byPage[p] : null;
     const frag = document.createDocumentFragment();
     for (let i = from; i < to && i < Q.v.length; i++) {
       const v = Q.v[i];
@@ -694,9 +687,73 @@
       s.appendChild(n);
       frag.appendChild(s); frag.appendChild(document.createTextNode(" "));
     }
+    return frag;
+  }
+  const JUZ = [1,22,42,62,82,102,121,142,162,182,201,222,242,262,282,302,322,342,362,382,402,422,442,462,482,502,522,542,562,582];
+  const juzOf = p => { let j = 1; JUZ.forEach((s, i) => { if (p >= s) j = i + 1; }); return j; };
+  function versesOn(p){ return Q ? Q.v.slice(Q.pages[p] - 1, Q.pages[p + 1] - 1) : []; }
+  let mushafFor = 0;
+  function renderMushaf(p){
+    const box = $("musT");
+    $("musN").textContent = T("صفحة {n}", {n: LANG === "ar" ? AR(p) : p});
+    mushafFor = p;
+    if (!Q) {
+      box.innerHTML = `<span class="wait">${T("جارٍ تحميل نص الصفحة…")}</span>`;
+      loadQuran().then(() => { if (mushafFor === p) renderMushaf(p); })
+        .catch(() => { if (mushafFor === p) box.innerHTML = `<span class="wait">${T("تعذّر تحميل نص الصفحة الآن. تأكد من الاتصال وحاول مرة أخرى.")}</span>`; });
+      return;
+    }
+    const frag = pageFrag(p, true);
     box.textContent = ""; box.appendChild(frag);
     $("mus").scrollTop = 0;
   }
+
+
+  // ---------- «نبذة عن الحلقة»: what the episode covers, from its title and the Mushaf text ----------
+  // A written summary shows only where summaries.js has one for that page (written from the episode itself).
+  let briefOn = false;
+  function setBrief(on){
+    briefOn = !!on;
+    $("brf").hidden = !briefOn;
+    $("brief").setAttribute("aria-pressed", String(briefOn));
+    if (briefOn && cur != null) renderBrief(cur);
+  }
+  $("brief").addEventListener("click", () => setBrief(!briefOn));
+  function renderBrief(p){
+    const e = byPage[p], box = $("brfB");
+    if (!e) { box.textContent = ""; return; }
+    if (!Q) {
+      box.innerHTML = `<p class="wait">${T("جارٍ تحميل نص الصفحة…")}</p>`;
+      loadQuran().then(() => { if (cur === p && briefOn) renderBrief(p); })
+        .catch(() => { if (cur === p) box.innerHTML = `<p class="wait">${T("تعذّر تحميل نص الصفحة الآن. تأكد من الاتصال وحاول مرة أخرى.")}</p>`; });
+      return;
+    }
+    const on = versesOn(p);
+    let list = on.filter(v => e.f && e.t && Q.nameOf(v.s) === e.s && v.a >= e.f && v.a <= e.t);
+    if (!list.length) list = on;
+    const short = t => { const w = t.split(" "); return w.length > 9 ? w.slice(0, 9).join(" ") + " …" : t; };
+    const sum = (window.SUMMARIES || {})[p];
+    let h = `<div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
+      + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span>`
+      + `<span>${T("{n} آية", {n: list.length})}</span></div>`;
+    if (sum) h += `<div class="bsum">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`;
+    h += `<p class="bhd">${T("الآيات التي تشرحها الحلقة")}</p><ol class="blist">`
+      + list.map(v => `<li><button type="button" data-a="${v.a}"><b>${AR(v.a)}</b><span lang="ar">${esc(short(v.t))}</span></button></li>`).join("") + `</ol>`;
+    h += `<p class="bwho">${T("تقديم محمد خاطر والشيخ السيد شلبي")}</p>`;
+    box.innerHTML = h;
+  }
+  // a verse in the brief opens the Mushaf page beside the video
+  $("brfB").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-a]"); if (!b) return;
+    if (!reading) setReading(true);
+    const m = $("musT"), spans = m.querySelectorAll("span.ep, span:not(.an):not(.sh):not(.bs)");
+    const want = "﴿" + AR(b.dataset.a) + "﴾";
+    for (const sp of spans) { const n = sp.querySelector(".an"); if (n && n.textContent === want) { sp.scrollIntoView({block: "center", behavior: "smooth"}); sp.classList.add("flash"); setTimeout(() => sp.classList.remove("flash"), 1600); break; } }
+  });
+
+  // shared with the whole-Quran reader (reader.js)
+  window.ASRAR = {T, LANG, AR, TOTAL, byPage, pctOf, verses, juzOf, versesOn, pageFrag, loadQuran,
+    open: p => open(p), getQ: () => Q, band};
 
   // ---------- my bookmarks and notes, kept on this device ----------
   function renderMine(p){
@@ -768,7 +825,7 @@
     $("theme").setAttribute("aria-pressed", String(dark));
     $("theme").textContent = dark ? T("☀︎ نهاري") : T("☾ ليلي");
     const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = dark ? "dark" : "light";
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#0c1b30" : "#16304f";
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#140c22" : "#2b0f4c";
   }
   $("theme").addEventListener("click", () => {
     const dark = document.documentElement.dataset.theme === "dark";
