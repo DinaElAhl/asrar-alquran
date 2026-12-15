@@ -417,3 +417,27 @@ html[data-theme="dark"] .install,html[data-theme="dark"] .theme{background:rgba(
 html[data-theme="dark"] .rdtop,html[data-theme="dark"] .rdtop button{color:#eaf2fc}
 .rdb{border-color:var(--blue);background:#ffffff;color:var(--blue)}
 html[data-theme="dark"] .rdb{border-color:rgba(255,255,255,.75);background:rgba(255,255,255,.14);color:#fff}
+
+/* ---------- Dina's pick (Dec 15): option B, lighter blue header with sunny yellow ---------- */
+:root{--h1:#2f63a8;--h2:#3b78c2;--h3:#4f8fd6;--hi:#ffd84d;--logo:#ffffff;--gold:#ffcc33;--b1:#ffcc33;--b3:#ffe17a;--b4:#2fae7a;
+--blue:#24508c;--blue2:#2f7fd0;--sky:#fff7d9;--page:#fffdf6;--bg1:#fff4c7;--card:#ffffff;--ink:#1a2a40;--muted:#5b6a80;--line:#f1e3b0;
+--epb:#f3d98a;--nb:#f2ecd8;--nink:#a89c78;--warm:#2f7fd0;--mc1:#2f63a8;--mc2:#ffcc33;--mcink:#24508c;--gink:#b98200;--epbg:rgba(255,204,51,.3);--shd:rgba(36,80,140,.18)}
+html{background:var(--h1)}
+header{color:#ffffff;box-shadow:0 8px 24px var(--shd)}
+header::before{display:none}
+header::after{height:6px;background:linear-gradient(90deg,#ffcc33,#ffe17a,#ffcc33)}
+header p{color:#fff3c4;opacity:1}
+.logo{color:#24508c!important;background:#ffffff;border-color:#ffcc33!important;box-shadow:0 10px 24px rgba(36,80,140,.25)}
+.logo::before,.logo::after{border-color:#ffcc33!important}
+.install,.theme,header select{border-color:#ffd84d;background:#ffd84d;color:#1a2a40}
+header select option{color:#1a2a40;background:#fff}
+.theme[aria-pressed="true"]{background:#ffffff;color:#24508c}
+.bar{background:rgba(255,255,255,.28)}
+.bar div{background:linear-gradient(90deg,#ffcc33,#ffe17a)}
+.count,.qline b{color:#ffd84d}
+.rdtop,.rdtop button,.rdtop .rdx{color:#ffffff}
+.rdb{border-color:#ffcc33;background:#ffd84d;color:#1a2a40}
+.rdpage{border-color:#ffcc33;box-shadow:0 0 0 5px var(--page),0 0 0 7px #4f8fd6,0 14px 30px var(--shd)}
+.player{background:#1d3f6e}
+html[data-theme="dark"] .install,html[data-theme="dark"] .theme,html[data-theme="dark"] header select{background:rgba(255,255,255,.1);border-color:#ffd84d;color:#fff}
+html[data-theme="dark"] .rdb{border-color:#ffd84d;background:rgba(255,255,255,.12);color:#fff}
