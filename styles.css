@@ -737,6 +737,6 @@ html[data-theme="dark"] #play{color:#ffb09e}html[data-theme="dark"] #read{color:
 #mus{border-top:5px solid #e0a800}
 #musH::before{content:"📖 "}
 .bhd{display:flex;align-items:center;gap:6px}
-.bhd .ic{font-size:1.1rem;line-height:1}
+.bhd .ic{font-size:1.1rem;line-height:1;margin-inline-end:.4em;display:inline-block}
 .vtag{display:inline-block;background:#1e365f;color:#fff;border-radius:6px;padding:0 6px;margin-inline-end:6px;font-weight:800;font-size:.75rem}
 html[data-theme="dark"] .vtag{background:#ffd23f;color:#14223a}
