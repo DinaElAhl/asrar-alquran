@@ -673,3 +673,21 @@ html[data-theme="dark"] .go,html[data-theme="dark"] .gt,html[data-theme="dark"] 
 .mine label{color:var(--blue);font-weight:800;font-size:.95rem}
 .pcts small{color:var(--blue)!important;font-weight:800!important}
 .sheet.mini .lbl{display:none!important}
+
+/* Dina's pick (Dec 15, later): option 1, clearer blue with sunshine yellow */
+/* Option D: clearer royal blue with sunshine yellow, white page */
+:root{--h1:#1c5bbf;--h2:#2a72d8;--h3:#3d8ef0;--hi:#ffd23f;--logo:#ffffff;--gold:#ffc61a;--b1:#ff8a3d;--b2:#ffc61a;--b3:#38b6ff;--b4:#22a565;
+--blue:#174a9c;--blue2:#1f6fd6;--sky:#eef5ff;--page:#ffffff;--bg1:#e9f2ff;--card:#ffffff;--ink:#10213a;--muted:#4c5d78;--line:#d6e3f5;
+--epb:#bcd3f2;--nb:#edf1f7;--nink:#8d9bb2;--warm:#1f6fd6;--mc1:#1c5bbf;--mc2:#3d8ef0;--mcink:#174a9c;--gink:#b47a00;--epbg:rgba(255,198,26,.28);--shd:rgba(23,74,156,.18)}
+html{background:var(--h1)}
+header{color:#ffffff}
+header::after{height:6px;background:linear-gradient(90deg,#ff8a3d,#ffc61a,#38b6ff)}
+header p{color:#e3eeff}
+.logo{color:#174a9c!important;background:#ffffff;border-color:#ffc61a!important}
+.logo::before,.logo::after{border-color:#ffc61a!important}
+.install,.theme,header select{border-color:#ffd23f;background:#ffd23f;color:#10213a}
+.bar div{background:linear-gradient(90deg,#ff8a3d,#ffc61a)}
+.count,.qline b{color:#ffd23f}
+.rdb{border-color:#ffc61a;background:#ffd23f;color:#10213a}
+.pill.on,.modes button[aria-pressed="true"]{background:#174a9c;border-color:#174a9c;color:#fff}
+.player{background:#12366f}
