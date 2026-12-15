@@ -1,0 +1,11 @@
+/* Option B: bold navy header from the channel logo, white page, sunny yellow */
+:root{--h1:#1e365f;--h2:#23457a;--h3:#2a5592;--hi:#ffd34d;--logo:#ffffff;--gold:#ffc83d;--b1:#ffc83d;--b3:#4fc0e8;--b4:#2fae7a;
+--blue:#1e365f;--blue2:#2f86c9;--sky:#eef4fb;--page:#ffffff;--bg1:#f3f7fc;--card:#ffffff;--ink:#16243a;--muted:#5d6f88;--line:#e1e8f1;
+--epb:#cddcee;--nb:#edf1f6;--nink:#9aa8ba;--warm:#2f86c9;--mc1:#1e365f;--mc2:#2f86c9;--mcink:#1e365f;--gink:#c78a00;--epbg:rgba(255,200,61,.22);--shd:rgba(30,54,95,.2)}
+header{color:#ffffff}
+header::before{display:none}
+header p{color:#d8e4f3}
+.logo{color:#1e365f!important;border-color:#ffc83d!important}
+.logo::before,.logo::after{border-color:#ffc83d!important}
+.install,.theme{border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);color:#fff}
+.bar{background:rgba(255,255,255,.2)}

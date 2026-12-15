@@ -1,0 +1,7 @@
+/* Option A: warm sunrise. cream page, peach header, orange and teal */
+:root{--h1:#fff6e8;--h2:#ffe9cc;--h3:#ffdcb0;--hi:#7a3b0c;--logo:#e8742a;--gold:#f5a623;--b1:#ff8a3d;--b3:#19a7a0;--b4:#2fae7a;
+--blue:#c95a14;--blue2:#19a7a0;--sky:#fff1df;--page:#fffbf5;--bg1:#fff1de;--card:#ffffff;--ink:#3a2414;--muted:#8a6a52;--line:#f3e0c8;
+--epb:#f6d3ad;--nb:#f1e6d8;--nink:#b8a089;--warm:#19a7a0;--mc1:#e8742a;--mc2:#f5b03a;--mcink:#7a3b0c;--gink:#c95a14;--epbg:rgba(245,166,35,.2);--shd:rgba(150,80,20,.16)}
+header::before{display:none}
+header p{color:#8a5a33}
+.install,.theme,.rdb{border-color:var(--blue);background:#fff;color:var(--blue)}

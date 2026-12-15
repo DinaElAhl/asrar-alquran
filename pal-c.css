@@ -1,0 +1,7 @@
+/* Option C: fresh mint, white page, coral accent */
+:root{--h1:#eafaf5;--h2:#d3f4ea;--h3:#bdeedf;--hi:#0b6b5e;--logo:#0f8f7e;--gold:#ff7a59;--b1:#ff7a59;--b3:#22b8a5;--b4:#2fae7a;
+--blue:#0f8f7e;--blue2:#ff7a59;--sky:#eefaf6;--page:#ffffff;--bg1:#ecf9f4;--card:#ffffff;--ink:#17322d;--muted:#5d7a73;--line:#d6eee6;
+--epb:#bfe6d9;--nb:#e6f1ed;--nink:#96b2aa;--warm:#22b8a5;--mc1:#0f8f7e;--mc2:#22b8a5;--mcink:#0b6b5e;--gink:#e05a38;--epbg:rgba(255,122,89,.16);--shd:rgba(15,110,95,.16)}
+header::before{display:none}
+header p{color:#3f6f66}
+.install,.theme,.rdb{border-color:var(--blue);background:#fff;color:var(--blue)}
