@@ -340,6 +340,7 @@ header{background:linear-gradient(125deg,var(--h1) 0%,var(--h2) 55%,var(--h3) 10
 header::after{background:linear-gradient(90deg,var(--b1),var(--gold),var(--b3))}
 .count,.qline b{color:var(--hi)}
 .logo{background:var(--logo);color:var(--hi);border-color:var(--gold)}
+.logo::before,.logo::after{background:var(--logo)}
 .bar div{background:linear-gradient(90deg,var(--b1),var(--gold),var(--hi))}
 .t.ep{background:linear-gradient(160deg,var(--card),var(--sky));border-color:var(--epb);color:var(--blue)}
 .t[data-none]{background:var(--page);border-color:var(--nb);color:var(--nink)}
