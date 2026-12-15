@@ -235,7 +235,8 @@
     "أيام متتالية: {n}": ["Days in a row: {n}", "Jours d'affilée : {n}"],
     "أعد ما أخطأت فيه ({n})": ["Retry the ones I missed ({n})", "Refaire mes erreurs ({n})"],
     "العب من جديد": ["Play again", "Rejouer"],
-    // ---------- sync code ----------
+    "أكملت الربط، وأخطأت {n} مرة": ["Matched them all, with {n} wrong tries", "Tout est relié, avec {n} erreur(s)"],
+  // ---------- sync code ----------
     "☁ المزامنة": ["☁ Sync", "☁ Synchro"],
     "تسجيل الدخول": ["Sign in", "Connexion"],
     "حسابي": ["My account", "Mon compte"],

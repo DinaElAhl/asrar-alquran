@@ -33,7 +33,14 @@
   }
 
   // ---------- the page's verses ----------
-  const pageVerses = p => { const Q = A.getQ(); return Q ? Q.v.filter(x => x.p === p) : []; };
+  const pageVerses = p => {
+    const Q = A.getQ(); if (!Q) return [];
+    return Q.v.filter(x => x.p === p).map(x => {
+      let t = x.t;
+      if (x.a === 1 && x.s !== 1 && x.s !== 9 && Q.bism && t.startsWith(Q.bism)) t = t.slice(Q.bism.length).trim();
+      return t === x.t ? x : Object.assign({}, x, {t});
+    });
+  };
   const toks = t => String(t).split(/\s+/).filter(w => bare(w).replace(/[^ء-ي]/g, "").length);
   const okWord = w => { const b = bare(w).replace(/[^ء-ي]/g, ""); return b.length >= 4 && !/^(والله|بالله|لله|الله|فالله)$/.test(b); };
   const excerpt = (t, n) => { const w = toks(t); return w.slice(0, n).join(" ") + (w.length > n ? " …" : ""); };
@@ -62,10 +69,10 @@
       for (const i of shuffle(idx)) {
         const w = ws[i], key = v.s + ":" + v.a + ":" + i;
         if (used.has(key)) continue;
-        const others = shuffle(all.filter(x => bare(x) !== bare(w))).filter((x, j, a) => a.findIndex(y => bare(y) === bare(x)) === j).slice(0, 2);
+        const from = Math.max(0, i - 8), to = Math.min(ws.length, i + 9), seen = new Set(ws.slice(from, to).map(bare));
+        const others = shuffle(all.filter(x => !seen.has(bare(x)))).filter((x, j, a) => a.findIndex(y => bare(y) === bare(x)) === j).slice(0, 2);
         if (others.length < 2) continue;
         used.add(key);
-        const from = Math.max(0, i - 8), to = Math.min(ws.length, i + 9);
         const before = (from > 0 ? "… " : "") + ws.slice(from, i).join(" "), after = ws.slice(i + 1, to).join(" ") + (to < ws.length ? " …" : "");
         const opts = shuffle([w, ...others]);
         return {k: "mc", p, head: T("أكمل الكلمة الناقصة في الآية"), verse: {before, after, ref: ref(v)}, opts, right: opts.indexOf(w)};
@@ -173,12 +180,12 @@
         + `<div class="gopts two"><button class="gt" data-t="1">${T("صح")}</button><button class="gt" data-t="0">${T("خطأ")}</button></div><div class="gnext" id="gmN"></div>`;
     }
   }
-  function finishQ(ok, note){
+  function finishQ(ok, note, own){
     const q = G.qs[G.i]; if (q.done) return; q.done = true;
     if (ok) { G.pts += 10; G.right++; } else G.missed.push(q);
     head();
     const last = G.i + 1 >= G.qs.length;
-    $("gmN").innerHTML = `<p class="${ok ? "gok" : "gno"}">${ok ? T("أحسنت!") : T("ليست هذه")}${note ? " " + note : ""}</p>`
+    $("gmN").innerHTML = `<p class="${ok ? "gok" : "gno"}">${own && note ? note : (ok ? T("أحسنت!") : T("ليست هذه")) + (note ? " " + note : "")}</p>`
       + `<button class="gbtn" id="gmGo">${last ? T("النتيجة") : T("التالي")}</button>`;
     $("gmGo").focus();
   }
@@ -239,7 +246,7 @@
         if (Number(t.dataset.m) === q.sel) {
           [w, t].forEach(x => { x.classList.remove("sel"); x.classList.add("ok"); x.disabled = true; });
           q.sel = null; q.got++;
-          if (q.got === q.pairs.length) finishQ(q.bad === 0, q.bad ? T("أخطأت {n} مرة", {n: num(q.bad)}) : "");
+          if (q.got === q.pairs.length) finishQ(q.bad === 0, q.bad ? T("أكملت الربط، وأخطأت {n} مرة", {n: num(q.bad)}) : "", true);
         } else { q.bad++; t.classList.remove("shake"); void t.offsetWidth; t.classList.add("shake"); }
       }
     }
@@ -287,7 +294,13 @@
   box.addEventListener("click", ev => {
     if (!R || G) return;
     const t = ev.target.closest("button"); if (!t) return;
-    if (t.classList.contains("gc")) { R.a[Number(t.dataset.i)] = Number(t.dataset.j); const y = box.scrollTop; selfShow(); box.scrollTop = y; return; }
+    if (t.classList.contains("gc")) {
+      const i = Number(t.dataset.i), j = Number(t.dataset.j); R.a[i] = j;
+      t.parentNode.querySelectorAll(".gc").forEach(x => { const on = Number(x.dataset.j) === j; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); });
+      const n = R.a.filter(x => x != null).length;
+      $("gmB").style.width = Math.round(100 * n / R.qs.length) + "%"; $("gmS").disabled = n < R.qs.length;
+      return;
+    }
     if (t.id === "gmC") close();
     else if (t.id === "gmS") selfResult();
     else if (t.id === "gmE") selfShow();
