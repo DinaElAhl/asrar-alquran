@@ -660,3 +660,5 @@ html[data-theme="dark"] .go,html[data-theme="dark"] .gt,html[data-theme="dark"] 
   .gverse,.gtf,.gself li{background:var(--page)}
 }
 @media (min-width:1100px){.gbody{padding:30px 40px 34px}.game{padding-top:calc(36px + var(--st,0px))}}
+@media (max-width:1199px){.hb{position:static;justify-content:center;max-width:none;margin:0 auto 14px}}
+.gself+.gbtn{margin-top:18px}
