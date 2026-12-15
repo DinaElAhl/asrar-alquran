@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>أسرار القرآن · حلقات المصحف</title>
+<meta name="description" content="تطبيق لتصفح حلقات بودكاست أسرار القرآن على صفحات المصحف. كل صفحة فيها حلقة تُشاهد داخل التطبيق، مع بحث ذكي بالكلمة أو الآية أو رقمها أو رقم الصفحة، ونسبة المشاهدة لكل حلقة.">
+<meta name="theme-color" content="#eef5fc">
+<meta name="color-scheme" content="light">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="أسرار القرآن">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="pal-f.css">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header id="top">
+  <div class="hb">
+    <button class="install" id="install" hidden>ثبّت التطبيق</button>
+    <button class="theme" id="acct" aria-pressed="false" aria-controls="acctP" hidden>تسجيل الدخول</button>
+    <button class="theme" id="theme" aria-pressed="false">ليلي</button>
+  </div>
+  <div class="logo"><span>أسرار القرآن</span></div>
+  <p>حلقات البودكاست على صفحات المصحف</p>
+  <div class="qline">ختمتك من القرآن كله <b id="qpct">0%</b></div>
+  <div class="bar"><div id="fill"></div></div>
+  <div class="count" id="count"></div>
+</header>
+
+<main>
+<div class="side">
+  <button class="resume" id="resume" hidden><span class="ri" aria-hidden="true">▶</span><span><b id="rT"></b><small id="rS"></small></span></button>
+  <button class="mcard" id="mcard" type="button">
+    <span class="mcpage" aria-hidden="true"><span id="mcN">١</span></span>
+    <span class="mctx"><b>المصحف كاملًا</b><small id="mcS">اقرأ صفحة صفحة، وافتح حلقة كل صفحة منه</small></span>
+    <span class="mcgo">افتح</span>
+  </button>
+  <div class="modes" id="modes" role="group" aria-label="البحث حسب">
+    <span class="mlbl">ابحث بـ</span>
+    <button data-m="smart" aria-pressed="true">بحث ذكي</button>
+    <button data-m="page" aria-pressed="false">الصفحة</button>
+    <button data-m="surah" aria-pressed="false">السورة</button>
+    <button data-m="ayah" aria-pressed="false">الآية</button>
+  </div>
+  <div class="tools">
+    <input id="q" dir="auto" type="search" placeholder="ابحث" autocomplete="off" enterkeyhint="search" aria-label="بحث">
+    <select id="sur" aria-label="السورة"></select>
+    <button class="pill" id="todo">غير المكتمل</button>
+    <button class="pill" id="saved" aria-pressed="false">★ المحفوظة</button>
+  </div>
+  <div class="legend">
+    <b class="lgh">ألوان المشاهدة:</b>
+    <span><i style="background:var(--sky);border:1px solid var(--line)"></i>لم تُشاهَد</span>
+    <span><i style="background:var(--b1)"></i>1 – 33%</span>
+    <span><i style="background:var(--b2)"></i>34 – 66%</span>
+    <span><i style="background:var(--b3)"></i>67 – 99%</span>
+    <span><i style="background:var(--b4)"></i>مكتملة ✓</span>
+  </div>
+</div>
+<div class="content">
+  <div class="results" id="res"></div>
+  <h2 class="sect">سور القرآن وحلقاتها</h2>
+  <div class="grid" id="grid" data-view="sura"></div>
+</div>
+</main>
+
+<footer>الحلقات من قناة أسرار القرآن · نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener">Tanzil.net</a></footer>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sT">
+  <h2 id="sT"></h2>
+  <p id="sP"></p>
+  <div class="btns" id="sBody">
+    <p class="offline">غير متصل بالإنترنت</p>
+    <div class="swrap">
+    <div class="scol">
+      <p class="lbl" id="vidL">فيديو الحلقة</p>
+      <div class="player" id="player">
+        <button class="poster" id="sW" aria-label="شاهد الحلقة"><img id="thumb" alt="" loading="lazy"><span class="play">▶</span></button>
+      </div>
+      <a class="yt" id="sY" target="_blank" rel="noopener" hidden>افتح على يوتيوب ↗</a>
+      <div class="ctls" id="ctls">
+      <label class="ccrow" id="ccRow"><span>الترجمة</span>
+        <select id="cc">
+          <option value="">إيقاف</option>
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="fr">Français</option>
+          <option value="ur">اردو</option>
+          <option value="id">Bahasa Indonesia</option>
+          <option value="tr">Türkçe</option>
+        </select>
+      </label>
+      <label class="ccrow"><span>السرعة</span>
+        <select id="spd">
+          <option value="0.75">0.75×</option>
+          <option value="1">عادية</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      </div>
+      <div class="watched" id="watched"><span>شاهدت <b id="wpct">0%</b></span><div class="wtrack"><div id="wbar"></div></div></div>
+      <div class="pcts"><small>غيّر نسبة المشاهدة</small><div id="pcts"></div></div>
+      <div class="mine">
+        <p class="lbl">المزيد عن هذه الحلقة</p>
+        <div class="mrow">
+          <button class="pill" id="brief" aria-pressed="false" aria-controls="brf">نبذة عن الحلقة</button>
+          <button class="pill" id="learn" aria-pressed="false" aria-controls="lrn">تعلّم من الحلقة</button>
+          <button class="pill play" id="play" hidden>اختبر نفسك</button>
+          <button class="pill play" id="self" hidden>حاسب نفسك</button>
+          <button class="pill" id="read" aria-pressed="false" aria-controls="mus">اقرأ الصفحة</button>
+          <button class="pill" id="bm" aria-pressed="false">احفظ الصفحة</button>
+          <button class="pill" id="share">شارك</button>
+        </div>
+        <section class="brief" id="brf" aria-label="نبذة عن الحلقة" hidden><div id="brfB"></div></section>
+        <section class="brief learn" id="lrn" aria-label="تعلّم من الحلقة" hidden><div id="lrnB"></div></section>
+        <label for="note">ملاحظاتي</label>
+        <textarea id="note" rows="3" placeholder="اكتب ملاحظة…"></textarea>
+        <small class="nsaved" id="noteS" aria-live="polite"></small>
+      </div>
+    </div>
+    <section class="mushaf" id="mus" aria-labelledby="musH" hidden>
+      <div class="mhead"><b id="musH">صفحة المصحف</b><span id="musN"></span></div>
+      <div class="mtext" id="musT" lang="ar"></div>
+    </section>
+    </div>
+  </div>
+  <button class="pill aside" id="sM" hidden>▭ صغّر</button>
+  <button class="close" id="sC">إغلاق</button>
+</div>
+
+<div class="sheet" id="iosSheet" role="dialog" aria-modal="true" aria-labelledby="iosT">
+  <h2 id="iosT">ثبّت التطبيق على الآيفون</h2>
+  <ol>
+    <li data-t="ios1">افتح هذه الصفحة في متصفح سفاري.</li>
+    <li data-t="ios2">اضغط زر المشاركة <b>⬆︎</b> في أسفل الشاشة.</li>
+    <li data-t="ios3">اختر <b>إضافة إلى الشاشة الرئيسية</b>.</li>
+    <li data-t="ios4">اضغط <b>إضافة</b>، وستجد أيقونة أسرار القرآن مع تطبيقاتك.</li>
+  </ol>
+  <button class="close" id="iosC">إغلاق</button>
+</div>
+
+<div class="acct" id="acctP" role="dialog" aria-labelledby="acctH" hidden>
+  <div class="ahead"><b id="acctH">المزامنة بين الأجهزة</b><button id="acctX" aria-label="إغلاق">✕</button></div>
+  <div id="acctOut">
+    <p class="asub">احفظ مشاهداتك ومحفوظاتك وملاحظاتك على الإنترنت، وافتحها على أي جهاز برمزك الخاص.</p>
+    <button class="pill on wide" id="acctNew" type="button">أنشئ رمزًا لي</button>
+    <form id="acctC" novalidate>
+      <p class="asub">عندك رمز من جهاز آخر؟</p>
+      <input id="acctCode" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="رمز المزامنة" dir="ltr">
+      <button class="pill" id="acctOk" type="submit">افتح</button>
+      <small id="acctCm" aria-live="polite"></small>
+    </form>
+  </div>
+  <div id="acctIn" hidden>
+    <p class="asub">رمزك الخاص</p>
+    <div class="scode" id="acctWho" dir="ltr"></div>
+    <p class="asub">اكتب هذا الرمز على جهاز آخر لتجد كل شيء هناك. احتفظ به ولا تشاركه.</p>
+    <small id="acctSt" aria-live="polite"></small>
+    <div class="mrow"><button class="pill" id="acctCopy">انسخ الرمز</button><button class="pill" id="acctNow">زامن</button><button class="pill" id="acctOutB">إيقاف على هذا الجهاز</button></div>
+  </div>
+</div>
+
+<div class="vp" id="vp" role="region" aria-label="الحلقة الجارية" hidden>
+  <div class="minibar" id="mB">
+    <button id="mE" aria-label="كبّر الحلقة">⤢</button>
+    <span id="mT"></span>
+    <button id="mX" aria-label="أوقف الحلقة">✕</button>
+  </div>
+  <div class="vph" id="vph"></div>
+</div>
+
+<script src="i18n.js"></script>
+<script src="episodes.js"></script>
+<script src="config.js"></script>
+<script src="summaries.js"></script>
+<script src="learn.js"></script>
+<script src="reflect.js"></script>
+<script src="titles.js"></script>
+<script src="related.js"></script>
+<script src="surahs.js"></script>
+<script src="app.js"></script>
+<script src="reader.js"></script>
+<script src="game.js"></script>
+<script src="sync.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+/* Option F: warm sunrise, coral and orange header, deep blue text, cream page */
+:root{--h1:#e8533f;--h2:#f2703d;--h3:#ff9a3c;--hi:#fff1a8;--logo:#ffffff;--gold:#ffc233;--b1:#ff7a59;--b2:#ffc233;--b3:#3fa9f5;--b4:#26a269;
+--blue:#1d4e89;--blue2:#e8533f;--sky:#fff1e6;--page:#fffaf3;--bg1:#ffeedd;--card:#ffffff;--ink:#1f2a3a;--muted:#5f6778;--line:#f4dcc8;
+--epb:#f6c9a8;--nb:#f4ede4;--nink:#a8998a;--warm:#e8533f;--mc1:#1d4e89;--mc2:#3fa9f5;--mcink:#1d4e89;--gink:#c0581f;--epbg:rgba(255,194,51,.28);--shd:rgba(232,83,63,.2)}
+html{background:var(--h1)}
+header{color:#ffffff}
+header::after{height:6px;background:linear-gradient(90deg,#ffc233,#fff1a8,#3fa9f5)}
+header p{color:#fff3ea}
+.logo{color:#e8533f!important;background:#ffffff;border-color:#ffc233!important}
+.logo::before,.logo::after{border-color:#ffc233!important}
+.install,.theme,header select{border-color:#ffffff;background:#ffffff;color:#1d4e89}
+.bar{background:rgba(255,255,255,.3)}
+.bar div{background:linear-gradient(90deg,#ffc233,#fff1a8)}
+.count,.qline b{color:#fff1a8}
+.rdb{border-color:#1d4e89;background:#ffffff;color:#1d4e89}
+.pill.on,.modes button[aria-pressed="true"]{background:#1d4e89;border-color:#1d4e89;color:#fff}
+.player{background:#2a2335}
