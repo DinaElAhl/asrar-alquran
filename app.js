@@ -825,7 +825,7 @@
     $("theme").setAttribute("aria-pressed", String(dark));
     $("theme").textContent = dark ? T("☀︎ نهاري") : T("☾ ليلي");
     const cs = document.querySelector('meta[name="color-scheme"]'); if (cs) cs.content = dark ? "dark" : "light";
-    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#140c22" : "#2b0f4c";
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = dark ? "#0a2a20" : "#073b2c";
   }
   $("theme").addEventListener("click", () => {
     const dark = document.documentElement.dataset.theme === "dark";
