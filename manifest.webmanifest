@@ -1,0 +1,20 @@
+{
+  "name": "أسرار القرآن · حلقات المصحف",
+  "short_name": "أسرار القرآن",
+  "description": "حلقات بودكاست أسرار القرآن على صفحات المصحف، مع البحث بالصفحة أو السورة أو الآية وتتبّع المشاهدة.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#16304f",
+  "theme_color": "#16304f",
+  "categories": ["education", "books"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

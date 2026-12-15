@@ -1,0 +1,210 @@
+// Interface language: Arabic (default), English or French.
+// T("Arabic text with {x}", {x: 1}) returns the text in the chosen language.
+// The Quran text, surah names and the Mushaf page always stay in Arabic.
+(function(){
+  "use strict";
+  const KEY = "asrar-lang";
+  const NAMES = {ar: "اللغة: العربية", en: "Language: English", fr: "Langue : Français"};
+  let L = "ar";
+  try { const s = localStorage.getItem(KEY); if (NAMES[s]) L = s; } catch (e) {}
+
+  const D = {
+    // ---------- page ----------
+    "أسرار القرآن · حلقات المصحف": ["Asrar Al-Quran · Mushaf episodes", "Asrar Al-Quran · Épisodes du Mushaf"],
+    "ثبّت التطبيق": ["Install app", "Installer l'app"],
+    "☁ تسجيل الدخول": ["☁ Sign in", "☁ Connexion"],
+    "☁ حسابي": ["☁ My account", "☁ Mon compte"],
+    "☾ ليلي": ["☾ Night", "☾ Nuit"],
+    "☀︎ نهاري": ["☀︎ Day", "☀︎ Jour"],
+    "حلقات البودكاست على صفحات المصحف": ["Podcast episodes on the pages of the Mushaf", "Les épisodes du podcast sur les pages du Mushaf"],
+    "ختمتك من القرآن كله": ["Your progress through the whole Quran", "Votre progression dans tout le Coran"],
+    "البحث حسب": ["Search by", "Rechercher par"],
+    "بحث ذكي": ["Smart search", "Recherche intelligente"],
+    "الصفحة": ["Page", "Page"],
+    "السورة": ["Surah", "Sourate"],
+    "الآية": ["Verse", "Verset"],
+    "ابحث": ["Search", "Rechercher"],
+    "بحث": ["Search", "Recherche"],
+    "غير المكتمل": ["Unfinished", "Non terminés"],
+    "★ المحفوظة": ["★ Saved", "★ Enregistrées"],
+    "بدون حلقة": ["No episode", "Sans épisode"],
+    "لم تُشاهَد": ["Not watched", "Non vus"],
+    "مكتملة ✓": ["Complete ✓", "Terminés ✓"],
+    "الحلقات من قناة أسرار القرآن · نص القرآن:": ["Episodes from the Asrar Al-Quran channel · Quran text:", "Épisodes de la chaîne Asrar Al-Quran · Texte du Coran :"],
+    "غير متصل بالإنترنت": ["You're offline", "Hors ligne"],
+    "شاهد الحلقة": ["Watch the episode", "Regarder l'épisode"],
+    "افتح على يوتيوب ↗": ["Open on YouTube ↗", "Ouvrir sur YouTube ↗"],
+    "إيقاف": ["Off", "Désactivés"],
+    "السرعة": ["Speed", "Vitesse"],
+    "عادية": ["Normal", "Normale"],
+    "شاهدت": ["Watched", "Vu"],
+    "📖 اقرأ الصفحة": ["📖 Read the page", "📖 Lire la page"],
+    "📖 أخفِ الصفحة": ["📖 Hide the page", "📖 Masquer la page"],
+    "☆ احفظ الصفحة": ["☆ Save page", "☆ Enregistrer la page"],
+    "★ محفوظة": ["★ Saved", "★ Enregistrée"],
+    "↗ شارك": ["↗ Share", "↗ Partager"],
+    "ملاحظاتي": ["My notes", "Mes notes"],
+    "اكتب ملاحظة…": ["Write a note…", "Écrire une note…"],
+    "صفحة المصحف": ["Mushaf page", "Page du Mushaf"],
+    "▭ صغّر": ["▭ Minimize", "▭ Réduire"],
+    "إغلاق": ["Close", "Fermer"],
+    "ثبّت التطبيق على الآيفون": ["Install the app on iPhone", "Installer l'app sur iPhone"],
+    "ios1": ["Open this page in Safari.", "Ouvrez cette page dans Safari."],
+    "ios2": ["Tap the Share button <b>⬆︎</b> at the bottom of the screen.", "Touchez le bouton Partager <b>⬆︎</b> en bas de l'écran."],
+    "ios3": ["Choose <b>Add to Home Screen</b>.", "Choisissez <b>Sur l'écran d'accueil</b>."],
+    "ios4": ["Tap <b>Add</b>, and the Asrar Al-Quran icon will be with your apps.", "Touchez <b>Ajouter</b> : l'icône Asrar Al-Quran sera avec vos apps."],
+    "تسجيل الدخول": ["Sign in", "Connexion"],
+    "اختياري: سجّل الدخول ببريدك لتجد مشاهداتك ومحفوظاتك وملاحظاتك على أي جهاز.": ["Optional: sign in with your email to find your progress, saved pages and notes on any device.", "Facultatif : connectez-vous avec votre e-mail pour retrouver votre progression, vos pages et vos notes sur tous vos appareils."],
+    "بريدك الإلكتروني": ["Your email", "Votre e-mail"],
+    "أرسل الرمز": ["Send code", "Envoyer le code"],
+    "الرمز المرسَل إلى": ["Code sent to", "Code envoyé à"],
+    "الرمز": ["Code", "Code"],
+    "تأكيد": ["Confirm", "Confirmer"],
+    "بريد آخر": ["Use another email", "Autre e-mail"],
+    "↻ زامن": ["↻ Sync", "↻ Synchroniser"],
+    "خروج": ["Sign out", "Déconnexion"],
+    "الحلقة الجارية": ["Now playing", "En cours"],
+    "كبّر الحلقة": ["Expand the episode", "Agrandir l'épisode"],
+    "أوقف الحلقة": ["Stop the episode", "Arrêter l'épisode"],
+    "اللغة": ["Language", "Langue"],
+
+    // ---------- results and messages ----------
+    "آية {f}": ["Verse {f}", "Verset {f}"],
+    "آيات {f} – {t}": ["Verses {f} – {t}", "Versets {f} – {t}"],
+    "كل السور": ["All surahs", "Toutes les sourates"],
+    "سورة {s}": ["Surah {s}", "Sourate {s}"],
+    "{full} من {n} حلقة مكتملة": ["{full} of {n} episodes complete", "{full} épisodes terminés sur {n}"],
+    "لا توجد آية {a} في السورة رقم {s}": ["There is no verse {a} in surah {s}", "Il n'y a pas de verset {a} dans la sourate {s}"],
+    "سورة {s} {n} آية": ["Surah {s} has {n} verses", "La sourate {s} compte {n} versets"],
+    "المصحف {n} صفحة": ["The Mushaf has {n} pages", "Le Mushaf compte {n} pages"],
+    "صفحة {n}": ["Page {n}", "Page {n}"],
+    "لا توجد لها حلقة بعد": ["No episode yet", "Pas encore d'épisode"],
+    "لا حلقة بعد": ["No episode yet", "Pas encore d'épisode"],
+    "▶ حلقة": ["▶ Episode", "▶ Épisode"],
+    "الآيات غير واضحة في العنوان": ["Verses not given in the title", "Versets non précisés dans le titre"],
+    "تعذّر تحميل نص المصحف": ["Couldn't load the Mushaf text", "Impossible de charger le texte du Mushaf"],
+    "تأكد من الاتصال بالإنترنت ثم اكتب مرة أخرى": ["Check your internet connection, then type again", "Vérifiez votre connexion, puis réessayez"],
+    "جارٍ تحميل نص المصحف…": ["Loading the Mushaf text…", "Chargement du texte du Mushaf…"],
+    "أي سورة؟": ["Which surah?", "Quelle sourate ?"],
+    "اكتب اسم السورة مع رقم الآية، مثل: البقرة {n} أو 2:{n}، أو اختر السورة من القائمة": ["Type the surah name with the verse number, like البقرة {n} or 2:{n}, or choose the surah from the list", "Tapez le nom de la sourate avec le numéro du verset, par ex. البقرة {n} ou 2:{n}, ou choisissez la sourate dans la liste"],
+    "تبدأ من صفحة {p} · {n} آية · {e}": ["Starts on page {p} · {n} verses · {e}", "Commence page {p} · {n} versets · {e}"],
+    "{n} حلقة": ["{n} episodes", "{n} épisodes"],
+    "لا حلقات بعد": ["No episodes yet", "Pas encore d'épisodes"],
+    "{n} آية فيها “{w}”": ["{n} verses contain “{w}”", "{n} versets contiennent « {w} »"],
+    "آية واحدة فيها “{w}”": ["1 verse contains “{w}”", "1 verset contient « {w} »"],
+    "عرض المزيد ({n})": ["Show more ({n})", "Afficher plus ({n})"],
+    "النتائج كثيرة: أضف كلمة أخرى لتضييق البحث": ["Many results: add another word to narrow the search", "Beaucoup de résultats : ajoutez un mot pour affiner la recherche"],
+    "لا توجد نتائج لـ “{q}”": ["No results for “{q}”", "Aucun résultat pour « {q} »"],
+    "جرّب كلمة أخرى، أو رقم الآية مع اسم السورة مثل: الكهف 10": ["Try another word, or the verse number with the surah name, like الكهف 10", "Essayez un autre mot, ou le numéro du verset avec le nom de la sourate, par ex. الكهف 10"],
+    "جرّب البحث الذكي، أو طريقة أخرى من الأزرار فوق": ["Try smart search, or another option from the buttons above", "Essayez la recherche intelligente, ou un autre bouton ci-dessus"],
+    "صفحة {p}، بدون حلقة{sv}": ["Page {p}, no episode{sv}", "Page {p}, sans épisode{sv}"],
+    "، محفوظة": [", saved", ", enregistrée"],
+    "صفحة {p}، سورة {s}، شاهدت {pc}%{sv}": ["Page {p}, Surah {s}, watched {pc}%{sv}", "Page {p}, sourate {s}, vu à {pc} %{sv}"],
+    "اكتب كلمة، أو جزءًا من آية، أو البقرة 255، أو 2:255": ["Type a word, part of a verse, البقرة 255, or 2:255", "Tapez un mot, une partie de verset, البقرة 255 ou 2:255"],
+    "رقم الصفحة (1 – 604)": ["Page number (1 – 604)", "Numéro de page (1 – 604)"],
+    "اسم السورة (مثل: يوسف)": ["Surah name (like يوسف)", "Nom de la sourate (par ex. يوسف)"],
+    "السورة ورقم الآية، أو كلمات من الآية": ["Surah and verse number, or words from the verse", "Sourate et numéro du verset, ou mots du verset"],
+    "تابع من حيث توقفت": ["Continue where you stopped", "Reprendre où vous vous êtes arrêté"],
+    "الحلقة التالية": ["Next episode", "Épisode suivant"],
+    "سورة {s} · صفحة {p}": ["Surah {s} · Page {p}", "Sourate {s} · Page {p}"],
+    " · من الدقيقة {t}": [" · from {t}", " · à partir de {t}"],
+    "لا توجد حلقة لهذه الصفحة بعد.": ["There's no episode for this page yet.", "Pas encore d'épisode pour cette page."],
+    "جارٍ تحميل نص الصفحة…": ["Loading the page text…", "Chargement du texte de la page…"],
+    "تعذّر تحميل نص الصفحة الآن. تأكد من الاتصال وحاول مرة أخرى.": ["Couldn't load the page text. Check your connection and try again.", "Impossible de charger le texte de la page. Vérifiez votre connexion et réessayez."],
+    "✓ حُفظت": ["✓ Saved", "✓ Enregistrée"],
+    "✓ نُسخ الرابط": ["✓ Link copied", "✓ Lien copié"],
+
+    // ---------- sign-in ----------
+    "انتهت الجلسة، سجّل الدخول مرة أخرى.": ["Your session ended. Please sign in again.", "Session expirée. Reconnectez-vous."],
+    "لا يوجد اتصال الآن؛ سيُحفظ عند عودة الاتصال.": ["No connection now. It will save when you're back online.", "Pas de connexion. L'enregistrement se fera au retour du réseau."],
+    "تعذّر الحفظ الآن، سنحاول مرة أخرى.": ["Couldn't save just now. Trying again soon.", "Enregistrement impossible pour l'instant. Nouvel essai bientôt."],
+    "الآن": ["just now", "à l'instant"],
+    "قبل {n} دقيقة": ["{n} min ago", "il y a {n} min"],
+    "جارٍ الحفظ…": ["Saving…", "Enregistrement…"],
+    "آخر حفظ: {w}": ["Last saved: {w}", "Dernier enregistrement : {w}"],
+    "اكتب بريدًا إلكترونيًا صحيحًا.": ["Enter a valid email.", "Saisissez un e-mail valide."],
+    "جارٍ الإرسال…": ["Sending…", "Envoi…"],
+    "طلبات كثيرة؛ حاول بعد دقائق.": ["Too many requests. Try again in a few minutes.", "Trop de demandes. Réessayez dans quelques minutes."],
+    "لا يوجد اتصال بالإنترنت.": ["No internet connection.", "Pas de connexion Internet."],
+    "تعذّر الإرسال. تأكد من البريد وحاول بعد قليل.": ["Couldn't send. Check the email and try again shortly.", "Envoi impossible. Vérifiez l'e-mail et réessayez."],
+    "اكتب الرمز كما وصلك.": ["Enter the code as you received it.", "Saisissez le code reçu."],
+    "جارٍ التأكيد…": ["Checking…", "Vérification…"],
+    "الرمز غير صحيح أو انتهت صلاحيته.": ["The code is wrong or has expired.", "Code incorrect ou expiré."],
+    // ---------- sync code ----------
+    "☁ المزامنة": ["☁ Sync", "☁ Synchro"],
+    "تسجيل الدخول": ["Sign in", "Connexion"],
+    "حسابي": ["My account", "Mon compte"],
+    "☁ متزامن": ["☁ Synced", "☁ Synchronisé"],
+    "المزامنة بين الأجهزة": ["Sync across devices", "Synchroniser vos appareils"],
+    "احفظ مشاهداتك ومحفوظاتك وملاحظاتك على الإنترنت، وافتحها على أي جهاز برمزك الخاص.": ["Save your progress, saved pages and notes online, and open them on any device with your own code.", "Enregistrez votre progression, vos pages et vos notes en ligne, et retrouvez-les sur tout appareil avec votre code."],
+    "أنشئ رمزًا لي": ["Create my code", "Créer mon code"],
+    "عندك رمز من جهاز آخر؟": ["Have a code from another device?", "Vous avez un code d'un autre appareil ?"],
+    "رمز المزامنة": ["Sync code", "Code de synchro"],
+    "افتح": ["Open", "Ouvrir"],
+    "رمزك الخاص": ["Your code", "Votre code"],
+    "اكتب هذا الرمز على جهاز آخر لتجد كل شيء هناك. احتفظ به ولا تشاركه.": ["Type this code on another device to find everything there. Keep it safe and don't share it.", "Saisissez ce code sur un autre appareil pour tout y retrouver. Gardez-le et ne le partagez pas."],
+    "انسخ الرمز": ["Copy code", "Copier le code"],
+    "إيقاف على هذا الجهاز": ["Stop on this device", "Arrêter sur cet appareil"],
+    "اكتب الرمز كاملًا كما يظهر على جهازك الآخر.": ["Type the whole code as it shows on your other device.", "Saisissez le code complet tel qu'il apparaît sur l'autre appareil."],
+    "لم نجد هذا الرمز. تأكد منه وحاول مرة أخرى.": ["We couldn't find this code. Check it and try again.", "Code introuvable. Vérifiez-le et réessayez."],
+    "نُسخ الرمز.": ["Code copied.", "Code copié."],
+    "الرمز محدد؛ انسخه من القائمة.": ["The code is selected; copy it from the menu.", "Le code est sélectionné ; copiez-le depuis le menu."]
+  };
+
+  function T(s, v){
+    let o = s;
+    if (L !== "ar") { const e = D[s]; if (e) o = e[L === "en" ? 0 : 1]; }
+    if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+    return o;
+  }
+
+  // translate the fixed text of the page once, before the app starts
+  function translatePage(){
+    if (L === "ar") return;
+    const root = document.documentElement;
+    root.lang = L; root.dir = "ltr";
+    document.title = T(document.title);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(n => {
+      const t = n.nodeValue.trim();
+      if (t && D[t]) n.nodeValue = n.nodeValue.replace(t, T(t));
+    });
+    document.querySelectorAll("[placeholder],[aria-label],[title]").forEach(el => {
+      ["placeholder", "aria-label", "title"].forEach(a => {
+        const t = el.getAttribute(a);
+        if (t && D[t.trim()]) el.setAttribute(a, T(t.trim()));
+      });
+    });
+    document.querySelectorAll("[data-t]").forEach(el => {
+      const e = D[el.dataset.t];
+      if (e) el.innerHTML = e[L === "en" ? 0 : 1];   // fixed text from this file only
+    });
+  }
+
+  // the language picker in the header
+  function addPicker(){
+    const hb = document.querySelector(".hb");
+    if (!hb) return;
+    const s = document.createElement("select");
+    s.id = "lang"; s.className = "theme lang"; s.setAttribute("aria-label", T("اللغة"));
+    Object.keys(NAMES).forEach(k => {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = NAMES[k]; o.lang = k;
+      if (k === L) o.selected = true;
+      s.appendChild(o);
+    });
+    s.addEventListener("change", () => {
+      try { localStorage.setItem(KEY, s.value); } catch (e) {}
+      location.reload();
+    });
+    hb.appendChild(s);
+  }
+
+  window.LANG = L;
+  window.T = T;
+  window.LOCALE = L === "en" ? "en-GB" : L === "fr" ? "fr-FR" : "ar-EG";
+  translatePage();
+  addPicker();
+})();
