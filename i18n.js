@@ -27,6 +27,16 @@
     "العنوان": ["Title", "Titre"],
     "الفكرة الرئيسية": ["Main idea", "Idée principale"],
 
+    // ---------- labels ----------
+    "ابحث بـ": ["Search by", "Rechercher par"],
+    "ألوان المشاهدة:": ["Watch colours:", "Couleurs de visionnage :"],
+    "سور القرآن وحلقاتها": ["Surahs and their episodes", "Les sourates et leurs épisodes"],
+    "فيديو الحلقة": ["Episode video", "Vidéo de l'épisode"],
+    "فيديو حلقة الصفحة {n}": ["Episode video, page {n}", "Vidéo de l'épisode, page {n}"],
+    "الترجمة": ["Captions", "Sous-titres"],
+    "غيّر نسبة المشاهدة": ["Change how much you watched", "Modifier le pourcentage vu"],
+    "المزيد عن هذه الحلقة": ["More about this episode", "Plus sur cet épisode"],
+
     // ---------- learn from the episode ----------
     "تعلّم من الحلقة": ["Learn from the episode", "Apprendre de l'épisode"],
     "اذهب إلى شرح الآية": ["Go to the verse's explanation", "Aller à l'explication du verset"],

@@ -516,8 +516,9 @@
     if (!e) {
       $("sT").textContent = T("صفحة {n}", {n: p}); $("sP").textContent = T("لا توجد حلقة لهذه الصفحة بعد.");
       $("player").style.display = "none"; $("pcts").parentElement.style.display = "none"; $("watched").hidden = true;
-      $("ctls").hidden = true;
+      $("ctls").hidden = true; $("vidL").hidden = true;
     } else {
+      $("vidL").hidden = false; $("vidL").textContent = T("فيديو حلقة الصفحة {n}", {n: p});
       $("sT").textContent = T("سورة {s} · صفحة {p}", {s: e.s, p});
       $("sP").textContent = verses(e) || "";
       showPoster(e.id); $("player").style.display = "";
@@ -803,7 +804,7 @@
     if (!e) { box.textContent = ""; return; }
     const sum = (window.SUMMARIES || {})[p];
     const S = (window.SURAHS || {})[e.s];
-    let h = `<div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
+    let h = `<p class="ptl">${T("نبذة عن الحلقة")} · ${T("صفحة {n}", {n: p})}</p><div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
       + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span></div>`;
     h += `<h3 class="bhd">${T("ملخص الحلقة")}</h3>`;
     h += sum ? `<div class="bsum" lang="ar" dir="rtl">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`
@@ -854,8 +855,9 @@
   $("learn").addEventListener("click", () => setLearn(!learnOn));
   function renderLearn(p){
     const box = $("lrnB"), L = LEARN()[p];
-    if (!byPage[p] || !L) { box.innerHTML = `<p class="bsoon">${T("هذا الجزء يُضاف قريبًا لهذه الحلقة.")}</p>`; return; }
-    let h = "";
+    const ptl = `<p class="ptl">${T("تعلّم من الحلقة")} · ${T("صفحة {n}", {n: p})}</p>`;
+    if (!byPage[p] || !L) { box.innerHTML = ptl + `<p class="bsoon">${T("هذا الجزء يُضاف قريبًا لهذه الحلقة.")}</p>`; return; }
+    let h = ptl;
     const J = L.j || {}, keys = Object.keys(J).sort((a, b) => { const [x1, y1] = a.split(":").map(Number), [x2, y2] = b.split(":").map(Number); return x1 - x2 || y1 - y2; });
     if (keys.length) {
       h += `<h3 class="bhd">${T("اذهب إلى شرح الآية")}</h3><div class="jchips">`

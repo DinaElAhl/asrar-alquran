@@ -40,6 +40,7 @@
     <span class="mcgo">افتح</span>
   </button>
   <div class="modes" id="modes" role="group" aria-label="البحث حسب">
+    <span class="mlbl">ابحث بـ</span>
     <button data-m="smart" aria-pressed="true">بحث ذكي</button>
     <button data-m="page" aria-pressed="false">الصفحة</button>
     <button data-m="surah" aria-pressed="false">السورة</button>
@@ -52,6 +53,7 @@
     <button class="pill" id="saved" aria-pressed="false">★ المحفوظة</button>
   </div>
   <div class="legend">
+    <b class="lgh">ألوان المشاهدة:</b>
     <span><i style="background:var(--sky);border:1px solid var(--line)"></i>لم تُشاهَد</span>
     <span><i style="background:var(--b1)"></i>1 – 33%</span>
     <span><i style="background:var(--b2)"></i>34 – 66%</span>
@@ -61,6 +63,7 @@
 </div>
 <div class="content">
   <div class="results" id="res"></div>
+  <h2 class="sect">سور القرآن وحلقاتها</h2>
   <div class="grid" id="grid" data-view="sura"></div>
 </div>
 </main>
@@ -75,12 +78,13 @@
     <p class="offline">غير متصل بالإنترنت</p>
     <div class="swrap">
     <div class="scol">
+      <p class="lbl" id="vidL">فيديو الحلقة</p>
       <div class="player" id="player">
         <button class="poster" id="sW" aria-label="شاهد الحلقة"><img id="thumb" alt="" loading="lazy"><span class="play">▶</span></button>
       </div>
       <a class="yt" id="sY" target="_blank" rel="noopener" hidden>افتح على يوتيوب ↗</a>
       <div class="ctls" id="ctls">
-      <label class="ccrow" id="ccRow"><span>CC</span>
+      <label class="ccrow" id="ccRow"><span>الترجمة</span>
         <select id="cc">
           <option value="">إيقاف</option>
           <option value="ar">العربية</option>
@@ -102,8 +106,9 @@
       </label>
       </div>
       <div class="watched" id="watched"><span>شاهدت <b id="wpct">0%</b></span><div class="wtrack"><div id="wbar"></div></div></div>
-      <div class="pcts"><div id="pcts"></div></div>
+      <div class="pcts"><small>غيّر نسبة المشاهدة</small><div id="pcts"></div></div>
       <div class="mine">
+        <p class="lbl">المزيد عن هذه الحلقة</p>
         <div class="mrow">
           <button class="pill" id="brief" aria-pressed="false" aria-controls="brf">نبذة عن الحلقة</button>
           <button class="pill" id="learn" aria-pressed="false" aria-controls="lrn">تعلّم من الحلقة</button>
