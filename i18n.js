@@ -10,6 +10,29 @@
 
   const D = {
 
+    // ---------- how episodes show ----------
+    "اعرض الحلقات": ["Show episodes", "Afficher les épisodes"],
+    "اعرض الحلقات بـ": ["Show episodes by", "Afficher par"],
+    "صفحة {p}": ["Page {p}", "Page {p}"],
+    "رقم الصفحة": ["Page number", "Numéro de page"],
+    "العنوان": ["Title", "Titre"],
+    "الفكرة الرئيسية": ["Main idea", "Idée principale"],
+
+    // ---------- learn from the episode ----------
+    "تعلّم من الحلقة": ["Learn from the episode", "Apprendre de l'épisode"],
+    "اذهب إلى شرح الآية": ["Go to the verse's explanation", "Aller à l'explication du verset"],
+    "آية {n}": ["Verse {n}", "Verset {n}"],
+    "كلمات الصفحة": ["Words of the page", "Les mots de la page"],
+    "الجذر": ["Root", "Racine"],
+    "تدبّر": ["Reflect", "Méditer"],
+    "عمل اليوم": ["Today's action", "L'action du jour"],
+    "تطبيق في الحياة": ["In your life", "Dans votre vie"],
+    "اختبار سريع": ["Quick check", "Petit quiz"],
+    "أجبت {s} من {n} إجابة صحيحة": ["You got {s} of {n} right", "{s} bonnes réponses sur {n}"],
+    "أفضل نتيجة لك: {s} من {n}": ["Your best: {s} of {n}", "Votre meilleur score : {s} sur {n}"],
+    "{q} اختبار مُنجز": ["{q} quizzes done", "{q} quiz faits"],
+    "هذا الجزء يُضاف قريبًا لهذه الحلقة.": ["Coming soon for this episode.", "Bientôt disponible pour cet épisode."],
+
     // ---------- whole Quran and episode brief ----------
     "المصحف كاملًا": ["The whole Quran", "Le Coran entier"],
     "اقرأ صفحة صفحة، وافتح حلقة كل صفحة منه": ["Read page by page, and open each page's episode", "Lisez page par page et ouvrez l'épisode de chaque page"],

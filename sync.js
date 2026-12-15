@@ -8,7 +8,7 @@
   const LANG = window.LANG || "ar", LOCALE = window.LOCALE || "ar-EG";
   const CFG = window.ASRAR_SYNC || {};
   const URL0 = String(CFG.url || "").replace(/\/+$/, ""), KEY = String(CFG.key || "");
-    const DONE_KEY = "asrar-progress-v1", NOTES_KEY = "asrar-notes", LAST_KEY = "asrar-last", CODE_KEY = "asrar-sync-code";
+    const DONE_KEY = "asrar-progress-v1", NOTES_KEY = "asrar-notes", LAST_KEY = "asrar-last", CODE_KEY = "asrar-sync-code", QUIZ_KEY = "asrar-quiz";
   const $ = id => document.getElementById(id);
 
   // ---------- merging (kept pure so it can be tested on its own) ----------
@@ -29,16 +29,22 @@
     }
     const la = a.last && typeof a.last === "object" ? a.last : null, lb = b.last && typeof b.last === "object" ? b.last : null;
     const last = !la ? lb : !lb ? la : ((Number(lb.at) || 0) > (Number(la.at) || 0) ? lb : la);
-    return {v: 1, progress, notes, last: last || null};
+    const quiz = {}, qa = obj(a.quiz), qb = obj(b.quiz);
+    for (const k of new Set([...Object.keys(qa), ...Object.keys(qb)])) {
+      const x = Number(qa[k]), y = Number(qb[k]);
+      const v = Math.max(Number.isFinite(x) ? x : -1, Number.isFinite(y) ? y : -1);
+      if (v >= 0) quiz[k] = Math.min(10, v);
+    }
+    return {v: 1, progress, notes, last: last || null, quiz};
   }
 
   const read = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch(e){ return null; } };
-  const localData = () => ({v: 1, progress: obj(read(DONE_KEY)), notes: obj(read(NOTES_KEY)), last: read(LAST_KEY)});
+  const localData = () => ({v: 1, progress: obj(read(DONE_KEY)), notes: obj(read(NOTES_KEY)), last: read(LAST_KEY), quiz: obj(read(QUIZ_KEY))});
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
 
   // write merged data back on this device and let the app redraw (it listens for storage events)
   function applyLocal(d){
-    const pairs = [[DONE_KEY, d.progress], [NOTES_KEY, d.notes], [LAST_KEY, d.last]];
+    const pairs = [[DONE_KEY, d.progress], [NOTES_KEY, d.notes], [LAST_KEY, d.last], [QUIZ_KEY, d.quiz]];
     for (const [k, v] of pairs) {
       const nv = JSON.stringify(v), ov = localStorage.getItem(k);
       if (nv === ov || (v == null && ov == null)) continue;

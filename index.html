@@ -50,6 +50,12 @@
     <button class="pill" id="todo">غير المكتمل</button>
     <button class="pill" id="saved" aria-pressed="false">★ المحفوظة</button>
   </div>
+  <div class="views" id="views" role="group" aria-label="اعرض الحلقات">
+    <span>اعرض الحلقات بـ</span>
+    <button type="button" data-v="num" aria-pressed="true">رقم الصفحة</button>
+    <button type="button" data-v="title" aria-pressed="false">العنوان</button>
+    <button type="button" data-v="idea" aria-pressed="false">الفكرة الرئيسية</button>
+  </div>
   <div class="legend">
     <span><i style="background:var(--page);border:1px dashed #d8c08a"></i>بدون حلقة</span>
     <span><i style="background:var(--sky);border:1px solid var(--line)"></i>لم تُشاهَد</span>
@@ -103,11 +109,13 @@
       <div class="mine">
         <div class="mrow">
           <button class="pill" id="brief" aria-pressed="false" aria-controls="brf">نبذة عن الحلقة</button>
+          <button class="pill" id="learn" aria-pressed="false" aria-controls="lrn">تعلّم من الحلقة</button>
           <button class="pill" id="read" aria-pressed="false" aria-controls="mus">اقرأ الصفحة</button>
           <button class="pill" id="bm" aria-pressed="false">احفظ الصفحة</button>
           <button class="pill" id="share">شارك</button>
         </div>
         <section class="brief" id="brf" aria-label="نبذة عن الحلقة" hidden><div id="brfB"></div></section>
+        <section class="brief learn" id="lrn" aria-label="تعلّم من الحلقة" hidden><div id="lrnB"></div></section>
         <label for="note">ملاحظاتي</label>
         <textarea id="note" rows="3" placeholder="اكتب ملاحظة…"></textarea>
         <small class="nsaved" id="noteS" aria-live="polite"></small>
@@ -168,6 +176,8 @@
 <script src="episodes.js"></script>
 <script src="config.js"></script>
 <script src="summaries.js"></script>
+<script src="learn.js"></script>
+<script src="titles.js"></script>
 <script src="surahs.js"></script>
 <script src="app.js"></script>
 <script src="reader.js"></script>

@@ -17,13 +17,16 @@
   const save = () => { try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch(e){} changed(); };
   const LS = {
     get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
-    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} if (k === NOTES_KEY || k === LAST_KEY) changed(); }
+    set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} if (k === NOTES_KEY || k === LAST_KEY || k === QUIZ_KEY) changed(); }
   };
-  const CC_KEY = "asrar-cc", RATE_KEY = "asrar-rate", LAST_KEY = "asrar-last", NOTES_KEY = "asrar-notes", THEME_KEY = "asrar-theme";
+  const CC_KEY = "asrar-cc", RATE_KEY = "asrar-rate", LAST_KEY = "asrar-last", NOTES_KEY = "asrar-notes", THEME_KEY = "asrar-theme", QUIZ_KEY = "asrar-quiz";
   const CC_LANGS = ["", "ar", "en", "fr", "ur", "id", "tr"], RATES = [0.75, 1, 1.25, 1.5, 2];
   let ccLang = LS.get(CC_KEY, ""); if (!CC_LANGS.includes(ccLang)) ccLang = "";
   let rate = Number(LS.get(RATE_KEY, 1)); if (!RATES.includes(rate)) rate = 1;
   let notes = LS.get(NOTES_KEY, {}); if (!notes || typeof notes !== "object" || Array.isArray(notes)) notes = {};
+  // quick-check results: { page: best number of right answers out of 3 }
+  let quiz = LS.get(QUIZ_KEY, {}); if (!quiz || typeof quiz !== "object" || Array.isArray(quiz)) quiz = {};
+  const LEARN = () => window.LEARN || {};
   let onlySaved = false;
   const noteOf = p => notes[p] || null;
   const isSaved = p => !!(notes[p] && (notes[p].b || notes[p].n));
@@ -59,7 +62,8 @@
     const started = EP.filter(x => pctOf(x[0]) > 0).length;
     $("fill").style.width = quran + "%";
     $("qpct").textContent = quran + "%";
-    $("count").textContent = T("{full} من {n} حلقة مكتملة", {full, n});
+    const qd = Object.keys(quiz).filter(k => byPage[k] && Number(quiz[k]) >= 0).length;
+    $("count").textContent = T("{full} من {n} حلقة مكتملة", {full, n}) + (qd ? " · " + T("{q} اختبار مُنجز", {q: qd}) : "");
   }
 
   // ---------- text helpers: ignore harakat and Quranic marks, unify hamza / alef / ta marbuta / ya, accept Arabic digits ----------
@@ -309,12 +313,24 @@
     box.innerHTML = `<div class="rlist">` + rs.map(epItem).join("") + `</div>`;
   }
 
+  // how the episode boxes show: page number, short title, or main idea
+  const VIEW_KEY = "asrar-view";
+  let view = LS.get(VIEW_KEY, "num");
+  if (!["num", "title", "idea"].includes(view)) view = "num";
+  const TITLES = window.TITLES || {};
+  function ring(p, pc){
+    const b = band(pc);
+    return `<span class="ring" style="--p:${pc};--c:${b ? b.c : "var(--line)"}"><b>${p}</b></span>`;
+  }
   function tileHTML(p){
     const e = byPage[p];
     const q = $("q").value.trim();
     const textHide = q && usesText() && hitPages && !hitPages.has(p);
     const sv = isSaved(p), mark = sv ? `<span class="bm" aria-hidden="true">★</span>` : "", svL = sv ? T("، محفوظة") : "";
-    if (!e) return `<button class="t${textHide || (onlySaved && !sv) ? " hide" : ""}" data-p="${p}" data-none="1" aria-label="${T("صفحة {p}، بدون حلقة{sv}", {p, sv: svL})}"><b>${p}</b>${mark}</button>`;
+    if (!e) {
+      const gone = textHide || (onlySaved && !sv) || view !== "num";
+      return `<button class="t${gone ? " hide" : ""}" data-p="${p}" data-none="1" aria-label="${T("صفحة {p}، بدون حلقة{sv}", {p, sv: svL})}"><b>${p}</b>${mark}</button>`;
+    }
     const s = $("sur").value;
     let hide = false;
     if (s && e.s !== s && mode !== "ayah") hide = true;
@@ -322,9 +338,31 @@
     if (onlySaved && !sv) hide = true;
     if (q) hide = hide || (usesText() ? !!textHide : !matches(e, q));
     const pc = pctOf(p);
-    const cls = ["t", "ep", pc >= 100 ? "done" : "", hide ? "hide" : ""].join(" ").replace(/\s+/g, " ").trim();
-    return `<button class="${cls}" data-p="${p}" style="${tileStyle(pc)}" aria-label="${T("صفحة {p}، سورة {s}، شاهدت {pc}%{sv}", {p, s: esc(e.s), pc, sv: svL})}"><b>${p}</b>${pc ? `<small>${pc}%</small>` : ""}${mark}</button>`;
+    const tt = TITLES[p];
+    const label = T("صفحة {p}، سورة {s}، شاهدت {pc}%{sv}", {p, s: esc(e.s), pc, sv: svL});
+    if (view === "num") {
+      const cls = ["t", "ep", "num", pc >= 100 ? "done" : "", hide ? "hide" : ""].join(" ").replace(/\s+/g, " ").trim();
+      return `<button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}${mark}</button>`;
+    }
+    const cls = ["t", "ep", "card", pc >= 100 ? "done" : "", hide ? "hide" : ""].join(" ").replace(/\s+/g, " ").trim();
+    const sub = T("سورة {s}", {s: esc(e.s)}) + (verses(e) ? " · " + verses(e) : "");
+    let main;
+    if (!tt) main = `<strong>${T("صفحة {p}", {p})}</strong><small>${sub}</small>`;
+    else if (view === "title") main = `<strong>${esc(tt[0])}</strong><small>${sub}</small>`;
+    else main = `<strong class="idea">${esc(tt[1])}</strong><small>${esc(tt[0])}</small>`;
+    return `<button class="${cls}" data-p="${p}" aria-label="${label}">${ring(p, pc)}<span class="ct">${main}</span>${pc ? `<em>${pc}%</em>` : ""}${mark}</button>`;
   }
+  function setView(v){
+    view = v; LS.set(VIEW_KEY, v);
+    $("grid").dataset.view = v;
+    document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v)));
+    render();
+  }
+  $("views").addEventListener("click", ev => {
+    const b = ev.target.closest("[data-v]"); if (b) setView(b.dataset.v);
+  });
+  $("grid").dataset.view = view;
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
   function render(){
     renderResults();          // works out which pages match first
     let h = "";
@@ -455,6 +493,7 @@
     }
     renderMine(p);
     if (briefOn) renderBrief(p);
+    if (learnOn) renderLearn(p);
     setReading(reading);
     showSheet("sheet");
     syncButtons();
@@ -681,6 +720,7 @@
         }
       }
       const s = document.createElement("span");
+      s.dataset.k = v.s + ":" + v.a;
       if (e && e.f && e.t && Q.nameOf(v.s) === e.s && v.a >= e.f && v.a <= e.t) s.className = "ep";
       s.textContent = t + " ";
       const n = document.createElement("span"); n.className = "an"; n.textContent = "﴿" + AR(v.a) + "﴾";
@@ -705,6 +745,8 @@
     }
     const frag = pageFrag(p, true);
     box.textContent = ""; box.appendChild(frag);
+    const J = (LEARN()[p] || {}).j || {};
+    box.querySelectorAll("[data-k]").forEach(x => { if (J[x.dataset.k] != null) { x.classList.add("jmp"); x.setAttribute("role", "button"); x.tabIndex = 0; } });
     $("mus").scrollTop = 0;
   }
 
@@ -745,6 +787,79 @@
     h += `<p class="bwho">${T("تقديم محمد خاطر والشيخ السيد شلبي")}</p>`;
     box.innerHTML = h;
   }
+
+
+  // ---------- «تعلّم من الحلقة»: words of the page, reflection, today's action, life application, quick check ----------
+  // Content per page comes from learn.js, written from each episode and the page.
+  const sec = n => { const m = Math.floor(n / 60), x = n % 60; return m + ":" + String(x).padStart(2, "0"); };
+  function jumpTo(p, k){
+    const t = ((LEARN()[p] || {}).j || {})[k];
+    if (t == null || !byPage[p]) return;
+    if (playP === p && yt && typeof yt.seekTo === "function") {
+      try { yt.seekTo(t, true); yt.playVideo(); } catch(x){}
+    } else playVideo(t, p);
+    const sh = $("sheet"); if (sh) sh.scrollTo({top: 0, behavior: "smooth"});
+  }
+  $("musT").addEventListener("click", ev => {
+    const s = ev.target.closest(".jmp"); if (s && cur != null) jumpTo(cur, s.dataset.k);
+  });
+  $("musT").addEventListener("keydown", ev => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    const s = ev.target.closest(".jmp"); if (s && cur != null) { ev.preventDefault(); jumpTo(cur, s.dataset.k); }
+  });
+  let learnOn = false;
+  function setLearn(on){
+    learnOn = !!on;
+    $("lrn").hidden = !learnOn;
+    $("learn").setAttribute("aria-pressed", String(learnOn));
+    if (learnOn && cur != null) renderLearn(cur);
+  }
+  $("learn").addEventListener("click", () => setLearn(!learnOn));
+  function renderLearn(p){
+    const box = $("lrnB"), L = LEARN()[p];
+    if (!byPage[p] || !L) { box.innerHTML = `<p class="bsoon">${T("هذا الجزء يُضاف قريبًا لهذه الحلقة.")}</p>`; return; }
+    let h = "";
+    const J = L.j || {}, keys = Object.keys(J).sort((a, b) => { const [x1, y1] = a.split(":").map(Number), [x2, y2] = b.split(":").map(Number); return x1 - x2 || y1 - y2; });
+    if (keys.length) {
+      h += `<h3 class="bhd">${T("اذهب إلى شرح الآية")}</h3><div class="jchips">`
+        + keys.map(k => `<button class="jchip" data-k="${esc(k)}"><b>${T("آية {n}", {n: LANG === "ar" ? AR(k.split(":")[1]) : k.split(":")[1]})}</b><small>${sec(J[k])}</small></button>`).join("") + `</div>`;
+    }
+    if (L.w && L.w.length) {
+      h += `<h3 class="bhd">${T("كلمات الصفحة")}</h3><ul class="words" lang="ar" dir="rtl">`
+        + L.w.map(([w, r, m]) => `<li><span class="ww">${esc(w)}</span><span class="wr">${T("الجذر")}: ${esc(r)}</span><span class="wm">${esc(m)}</span></li>`).join("") + `</ul>`;
+    }
+    const card = (t, x, c) => x ? `<div class="lcard ${c}"><h3 class="bhd">${T(t)}</h3><p lang="ar" dir="rtl">${esc(x)}</p></div>` : "";
+    h += card("تدبّر", L.r, "lr") + card("عمل اليوم", L.a, "la") + card("تطبيق في الحياة", L.l, "ll");
+    if (L.q && L.q.length) {
+      h += `<h3 class="bhd">${T("اختبار سريع")}</h3><ol class="quiz" lang="ar" dir="rtl">`
+        + L.q.map(([q, opts], i) => `<li data-i="${i}"><p>${esc(q)}</p><div class="qopts">${opts.map((o, j) => `<button class="qo" data-j="${j}">${esc(o)}</button>`).join("")}</div></li>`).join("")
+        + `</ol><p class="qres" id="qres" aria-live="polite"></p>`;
+    }
+    box.innerHTML = h;
+    qAns = {};
+    showQuizBest(p);
+  }
+  let qAns = {};
+  function showQuizBest(p){
+    const r = $("qres"); if (!r) return;
+    const n = (LEARN()[p] || {}).q ? LEARN()[p].q.length : 0;
+    const best = quiz[p];
+    r.textContent = best != null ? T("أفضل نتيجة لك: {s} من {n}", {s: best, n}) : "";
+  }
+  $("lrnB").addEventListener("click", ev => {
+    const jc = ev.target.closest(".jchip"); if (jc && cur != null) { jumpTo(cur, jc.dataset.k); return; }
+    const b = ev.target.closest(".qo"); if (!b || cur == null) return;
+    const li = b.closest("li"), i = Number(li.dataset.i), L = LEARN()[cur];
+    if (!L || !L.q || !L.q[i] || qAns[i] != null) return;
+    const right = L.q[i][2], j = Number(b.dataset.j);
+    qAns[i] = j === right;
+    li.querySelectorAll(".qo").forEach(x => { x.disabled = true; const k = Number(x.dataset.j); if (k === right) x.classList.add("ok"); else if (k === j) x.classList.add("no"); });
+    if (Object.keys(qAns).length === L.q.length) {
+      const score = Object.values(qAns).filter(Boolean).length;
+      if (quiz[cur] == null || score > Number(quiz[cur])) { quiz[cur] = score; LS.set(QUIZ_KEY, quiz); stats(); }
+      $("qres").textContent = T("أجبت {s} من {n} إجابة صحيحة", {s: score, n: L.q.length});
+    }
+  });
 
   // shared with the whole-Quran reader (reader.js)
   window.ASRAR = {T, LANG, AR, TOTAL, byPage, pctOf, verses, juzOf, versesOn, pageFrag, loadQuran,
@@ -875,6 +990,7 @@
   window.addEventListener("storage", ev => {
     if (ev.key === NOTES_KEY) { notes = LS.get(NOTES_KEY, {}) || {}; render(); if (cur != null) renderMine(cur); return; }
     if (ev.key === LAST_KEY) { renderResume(); return; }
+    if (ev.key === QUIZ_KEY) { quiz = LS.get(QUIZ_KEY, {}) || {}; stats(); if (cur != null && learnOn) showQuizBest(cur); return; }
     if (ev.key !== DONE_KEY) return;
     try { done = JSON.parse(ev.newValue || "{}") || {}; } catch(e){ done = {}; }
     stats(); render(); if (cur != null) renderPct(cur);
