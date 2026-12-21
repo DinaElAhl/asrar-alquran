@@ -2,6 +2,9 @@
   // interface language (i18n.js); plain Arabic if that file is missing
   const T = window.T || ((s, v) => v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s);
   const LANG = window.LANG || "ar", LOCALE = window.LOCALE || "ar-EG";
+  // translated page content (tr.js): lang/dir of a block, and Quran quotes kept right to left
+  const TA = p => window.trAttr ? window.trAttr(p) : `lang="ar" dir="rtl"`, TS = s => window.trSurah ? window.trSurah(s) : `lang="ar" dir="rtl"`;
+  const TQ = h => window.trQ ? window.trQ(h) : h;
   const EP = window.EPISODES || [];
   // PREVIEW_MODE is set only in the preview copy shown inside Claude, where outside videos, pictures and install can't run
   const PREVIEW = window.PREVIEW_MODE === true;
@@ -836,21 +839,21 @@
     const S = (window.SURAHS || {})[e.s];
     let h = `<p class="ptl">${T("نبذة عن الحلقة")} · ${T("صفحة {n}", {n: p})}</p><div class="bchips"><span>${T("سورة {s}", {s: esc(e.s)})}</span><span>${T("صفحة {n}", {n: p})}</span>`
       + (verses(e) ? `<span>${verses(e)}</span>` : "") + `<span>${T("الجزء {n}", {n: juzOf(p)})}</span></div>`;
-    h += `<h3 class="bhd"><span class="ic" aria-hidden="true">📝</span>${T("ملخص الحلقة")}</h3>`;
-    h += sum ? `<div class="bsum" lang="ar" dir="rtl">${String(sum).split(/\n+/).map(x => `<p>${esc(x)}</p>`).join("")}</div>`
+    h += `<h3 class="bhd"><span class="ic" aria-hidden="true">📝</span>${T(LANG === "ar" || (window.TRP || {})[p] ? "ملخص الحلقة" : "ملخص الحلقة (بالعربية)")}</h3>`;
+    h += sum ? `<div class="bsum" ${TA(p)}>${String(sum).split(/\n+/).map(x => `<p>${TQ(esc(x))}</p>`).join("")}</div>`
              : `<p class="bsoon">${T("ملخص هذه الحلقة يُضاف قريبًا.")}</p>`;
     if (S) {
-      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">📖</span>${T("عن سورة {s}", {s: esc(e.s)})}</h3>`
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">📖</span>${T(LANG === "ar" || (window.TRS || {})[e.s] ? "عن سورة {s}" : "عن سورة {s} (بالعربية)", {s: esc(e.s)})}</h3>`
         + `<div class="sfacts"><div><b>${AR(S.n)}</b><small>${T("ترتيبها في المصحف")}</small></div>`
         + `<div><b>${AR(S.ayas)}</b><small>${T("عدد آياتها")}</small></div>`
         + `<div><b>${T(S.type)}</b><small>${T("نزولها")}</small></div>`
         + `<div><b>${AR(S.rev)}</b><small>${T("ترتيب النزول")}</small></div></div>`
-        + `<dl class="sinfo" lang="ar" dir="rtl">`
-        + (S.why ? `<dt>سبب التسمية</dt><dd>${esc(S.why)}</dd>` : "")
-        + (S.other ? `<dt>أسماء أخرى</dt><dd>${esc(S.other)}</dd>` : "")
-        + (S.theme ? `<dt>موضوعها</dt><dd>${esc(S.theme)}</dd>` : "")
+        + `<dl class="sinfo" ${TS(e.s)}>`
+        + (S.why ? `<dt>${T("سبب التسمية")}</dt><dd>${TQ(esc(S.why))}</dd>` : "")
+        + (S.other ? `<dt>${T("أسماء أخرى")}</dt><dd>${esc(S.other)}</dd>` : "")
+        + (S.theme ? `<dt>${T("موضوعها")}</dt><dd>${TQ(esc(S.theme))}</dd>` : "")
         + `</dl>`
-        + (S.facts && S.facts.length ? `<p class="bhd2" lang="ar" dir="rtl">لطائف عن السورة</p><ul class="sfl" lang="ar" dir="rtl">${S.facts.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : "");
+        + (S.facts && S.facts.length ? `<p class="bhd2">${T("لطائف عن السورة")}</p><ul class="sfl" ${TS(e.s)}>${S.facts.map(f => `<li>${TQ(esc(f))}</li>`).join("")}</ul>` : "");
     }
     h += `<p class="bwho">${T("تقديم محمد خاطر والشيخ السيد شلبي")}</p>`;
     box.innerHTML = h;
@@ -894,15 +897,15 @@
         + keys.map(k => `<button class="jchip" data-k="${esc(k)}"><b>${T("آية {n}", {n: LANG === "ar" ? AR(k.split(":")[1]) : k.split(":")[1]})}</b><small>${sec(J[k])}</small></button>`).join("") + `</div>`;
     }
     if (L.w && L.w.length) {
-      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">🔤</span>${T("كلمات الصفحة")}</h3><ul class="words" lang="ar" dir="rtl">`
-        + L.w.map(([w, r, m]) => `<li><span class="ww">${esc(w)}</span><span class="wr">${T("الجذر")}: ${esc(r)}</span><span class="wm">${esc(m)}</span></li>`).join("") + `</ul>`;
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">🔤</span>${T("كلمات الصفحة")}</h3><ul class="words" ${TA(p)}>`
+        + L.w.map(([w, r, m]) => `<li><span class="ww" lang="ar" dir="rtl">${esc(w)}</span><span class="wr">${T("الجذر")}: <bdi lang="ar">${esc(r)}</bdi></span><span class="wm">${TQ(esc(m))}</span></li>`).join("") + `</ul>`;
     }
     const LIC = {lr: "💭", la: "✅", ll: "🌱"};
-    const card = (t, x, c) => x ? `<div class="lcard ${c}"><h3 class="bhd"><span class="ic" aria-hidden="true">${LIC[c]}</span>${T(t)}</h3><p lang="ar" dir="rtl">${esc(x)}</p></div>` : "";
+    const card = (t, x, c) => x ? `<div class="lcard ${c}"><h3 class="bhd"><span class="ic" aria-hidden="true">${LIC[c]}</span>${T(t)}</h3><p ${TA(p)}>${TQ(esc(x))}</p></div>` : "";
     h += card("تدبّر", L.r, "lr") + card("عمل اليوم", L.a, "la") + card("تطبيق في الحياة", L.l, "ll");
     if (L.q && L.q.length) {
-      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">❓</span>${T("اختبار سريع")}</h3><ol class="quiz" lang="ar" dir="rtl">`
-        + L.q.map(([q, opts], i) => `<li data-i="${i}"><p>${esc(q)}</p><div class="qopts">${opts.map((o, j) => `<button class="qo" data-j="${j}">${esc(o)}</button>`).join("")}</div></li>`).join("")
+      h += `<h3 class="bhd"><span class="ic" aria-hidden="true">❓</span>${T("اختبار سريع")}</h3><ol class="quiz" ${TA(p)}>`
+        + L.q.map(([q, opts], i) => `<li data-i="${i}"><p>${TQ(esc(q))}</p><div class="qopts">${opts.map((o, j) => `<button class="qo" data-j="${j}" dir="auto">${TQ(esc(o))}</button>`).join("")}</div></li>`).join("")
         + `</ol><p class="qres" id="qres" aria-live="polite"></p>`;
     }
     box.innerHTML = h;

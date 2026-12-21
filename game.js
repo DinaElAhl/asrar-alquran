@@ -7,6 +7,7 @@
   const A = window.ASRAR; if (!A) return;
   const T = A.T, LANG = A.LANG, AR = A.AR;
   const LEARN = () => window.LEARN || {}, TITLES = () => window.TITLES || {};
+  const TA = p => window.trAttr ? window.trAttr(p) : `lang="ar" dir="rtl"`, TQ = h => window.trQ ? window.trQ(h) : h;
   const GAME_KEY = "asrar-game";
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -163,22 +164,22 @@
     q.done = false; q.bad = 0;
     if (q.k === "match") {
       const ms = shuffle(q.pairs.map((x, i) => i));
-      b.innerHTML = count + `<h3>${T("صِل كل كلمة بمعناها")}</h3><div class="gmatch" lang="ar" dir="rtl"><div>`
-        + q.pairs.map((x, i) => `<button class="gw" data-w="${i}">${esc(x[0])}</button>`).join("") + `</div><div>`
-        + ms.map(i => `<button class="gm" data-m="${i}">${esc(q.pairs[i][1])}</button>`).join("") + `</div></div><div class="gnext" id="gmN"></div>`;
+      b.innerHTML = count + `<h3>${T("صِل كل كلمة بمعناها")}</h3><div class="gmatch" ${TA(q.p)}><div>`
+        + q.pairs.map((x, i) => `<button class="gw" data-w="${i}" lang="ar" dir="rtl">${esc(x[0])}</button>`).join("") + `</div><div>`
+        + ms.map(i => `<button class="gm" data-m="${i}" dir="auto">${TQ(esc(q.pairs[i][1]))}</button>`).join("") + `</div></div><div class="gnext" id="gmN"></div>`;
       q.sel = null; q.got = 0;
     } else if (q.k === "mc") {
       const v = q.verse;
       b.innerHTML = count + `<h3>${esc(q.head)}</h3>`
         + (q.big ? `<p class="gbig" lang="ar" dir="rtl">${esc(q.big)}</p>` : "")
         + (v ? `<p class="gverse" lang="ar" dir="rtl">${esc(v.before)}${v.whole ? "" : ` <span class="gblank">______</span> ${esc(v.after)}`}${v.ref ? ` <small>(${esc(v.ref)})</small>` : ""}</p>` : "")
-        + `<div class="gopts" lang="ar" dir="rtl">` + q.opts.map((o, j) => `<button class="go" data-j="${j}">${esc(o)}</button>`).join("") + `</div><div class="gnext" id="gmN"></div>`;
+        + `<div class="gopts" ${TA(q.p)}>` + q.opts.map((o, j) => `<button class="go" data-j="${j}" dir="auto">${TQ(esc(o))}</button>`).join("") + `</div><div class="gnext" id="gmN"></div>`;
     } else if (q.k === "order") {
       b.innerHTML = count + `<h3>${T("رتّب الآيات كما في المصحف")}</h3><p class="gsub">${T("اضغط على الآية الأولى ثم التي بعدها")}</p><div class="gord" lang="ar" dir="rtl">`
         + q.items.map((x, j) => `<button class="gi" data-j="${j}"><span class="gn"></span>${esc(x.t)}</button>`).join("") + `</div><div class="gnext" id="gmN"></div>`;
       q.next = 0;
     } else if (q.k === "tf") {
-      b.innerHTML = count + `<h3>${T("صح أم خطأ؟")}</h3><div class="gtf" lang="ar" dir="rtl"><p>${esc(q.q)}</p><p class="gans">${esc(q.a)}</p></div>`
+      b.innerHTML = count + `<h3>${T("صح أم خطأ؟")}</h3><div class="gtf" ${TA(q.p)}><p>${TQ(esc(q.q))}</p><p class="gans" dir="auto">${TQ(esc(q.a))}</p></div>`
         + `<div class="gopts two"><button class="gt" data-t="1">${T("صح")}</button><button class="gt" data-t="0">${T("خطأ")}</button></div><div class="gnext" id="gmN"></div>`;
     }
   }
@@ -271,7 +272,7 @@
     const n = R.a.filter(x => x != null).length;
     $("gmB").style.width = Math.round(100 * n / R.qs.length) + "%";
     $("gmBody").innerHTML = `<p class="gsub2">${T("أسئلة صادقة بينك وبين نفسك من دروس هذه الصفحة. لا نقاط ولا حكم، وإجاباتك تبقى معك.")}</p>`
-      + `<ol class="gself" lang="ar" dir="rtl">` + R.qs.map((q, i) => `<li><p>${esc(q[0])}</p><div class="gch">`
+      + `<ol class="gself" ${TA(R.p)}>` + R.qs.map((q, i) => `<li><p>${TQ(esc(q[0]))}</p><div class="gch">`
         + CH.map((c, j) => `<button class="gc${R.a[i] === j ? " on" : ""}" data-i="${i}" data-j="${j}" aria-pressed="${R.a[i] === j}">${T(c)}</button>`).join("") + `</div></li>`).join("") + `</ol>`
       + `<button class="gbtn" id="gmS"${n < R.qs.length ? " disabled" : ""}>${T("اعرض اقتراحاتي")}</button>`;
   }
@@ -283,9 +284,9 @@
     let h = `<div class="gres self">`;
     if (order.length) {
       h += `<h3>${T("خطوتك القادمة")}</h3><p class="gsub">${T("اخترنا لك من إجاباتك ما يستحق أن تبدأ به:")}</p>`
-        + order.map(([, i]) => `<div class="gtip" lang="ar" dir="rtl"><b>${esc(R.qs[i][0])}</b><p>${esc(R.qs[i][1])}</p></div>`).join("");
+        + order.map(([, i]) => `<div class="gtip" ${TA(R.p)}><b>${TQ(esc(R.qs[i][0]))}</b><p>${TQ(esc(R.qs[i][1]))}</p></div>`).join("");
     } else {
-      h += `<h3>${T("ما شاء الله، ثبّتك الله")}</h3>` + (L.a ? `<div class="gtip" lang="ar" dir="rtl"><b>${T("فكرة تزيدك قربًا")}</b><p>${esc(L.a)}</p></div>` : "");
+      h += `<h3>${T("ما شاء الله، ثبّتك الله")}</h3>` + (L.a ? `<div class="gtip" ${TA(R.p)}><b>${T("فكرة تزيدك قربًا")}</b><p>${TQ(esc(L.a))}</p></div>` : "");
     }
     h += `<p class="gsub">${T("ارجع إلى هذه الأسئلة بعد أسبوع وانظر كيف تغيّرت.")}</p>`
       + `<button class="gbtn alt" id="gmE">${T("عدّل إجاباتي")}</button><button class="gbtn alt" id="gmC">${T("إغلاق")}</button></div>`;
