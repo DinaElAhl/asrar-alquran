@@ -1,5 +1,5 @@
 // Raise VERSION whenever any file changes, so installed apps pick up the update.
-const VERSION = "asrar-v112";
+const VERSION = "asrar-v113";
 const SHELL = [
   "./",
   "./index.html",
